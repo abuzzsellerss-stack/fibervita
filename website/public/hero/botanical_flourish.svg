@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="none">
+  <g stroke="#6A4D2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.65">
+    <!-- Main stem -->
+    <path d="M 30 280 C 70 240, 140 180, 240 60 C 260 36, 275 20, 285 10"/>
+    <!-- Leaves -->
+    <path d="M 90 220 C 70 190, 85 170, 115 190 C 120 195, 110 215, 90 220 Z"/>
+    <path d="M 140 170 C 165 140, 185 155, 165 180 C 155 185, 145 180, 140 170 Z"/>
+    <path d="M 180 130 C 160 100, 175 85, 205 105 C 210 110, 195 125, 180 130 Z"/>
+    <path d="M 220 85 C 245 55, 265 70, 245 95 C 235 100, 225 95, 220 85 Z"/>
+    <!-- Seed dots -->
+    <circle cx="50" cy="240" r="3" fill="#6A4D2E"/>
+    <circle cx="65" cy="255" r="3" fill="#6A4D2E"/>
+    <circle cx="45" cy="265" r="2.5" fill="#6A4D2E"/>
+    <circle cx="75" cy="275" r="2.5" fill="#6A4D2E"/>
+  </g>
+</svg>

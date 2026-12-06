@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 -25 295 205" overflow="visible" fill="none">
+  <!-- Hand-drawn wobbly oval with warm tint -->
+  <path d="M 32 64 C 26 38, 54 24, 94 24 C 134 24, 160 38, 158 66 C 156 92, 128 106, 90 106 C 50 106, 30 88, 32 64 C 32 46, 56 32, 92 28" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="rgba(247, 238, 222, 0.7)"/>
+  <!-- Hand-lettered title -->
+  <text x="94" y="73" font-family="'Caveat', 'Comic Sans MS', cursive, sans-serif" font-size="28" font-weight="700" fill="#2E1C0C" text-anchor="middle">Plain</text>
+  <!-- Long curved pointer arrow aimed down-right directly at Plain Box -->
+  <path d="M 145 92 C 160 106, 178 120, 195 135" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 180 135 L 195 135 L 192 120" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-35 -25 275 195" overflow="visible" fill="none">
+  <!-- Hand-drawn wobbly oval with warm tint -->
+  <path d="M 34 52 C 28 26, 64 14, 110 14 C 156 14, 186 28, 184 56 C 182 82, 148 98, 102 98 C 56 98, 30 82, 32 54 C 34 38, 62 22, 104 18" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="rgba(247, 238, 222, 0.7)"/>
+  <!-- Hand-lettered title -->
+  <text x="108" y="48" font-family="'Caveat', 'Comic Sans MS', cursive, sans-serif" font-size="26" font-weight="700" fill="#2E1C0C" text-anchor="middle">100%</text>
+  <text x="108" y="76" font-family="'Caveat', 'Comic Sans MS', cursive, sans-serif" font-size="26" font-weight="700" fill="#2E1C0C" text-anchor="middle">Natural</text>
+  <!-- Pointer arrow aimed up-left towards wheat stalks and husk bowl -->
+  <path d="M 44 42 C 30 32, 18 22, 10 12" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 10 24 L 10 12 L 22 12" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-35 -25 320 220" overflow="visible" fill="none">
+  <!-- Hand-drawn wobbly oval with warm tint -->
+  <path d="M 32 46 C 24 22, 70 12, 126 13 C 182 14, 218 24, 222 46 C 226 70, 188 88, 128 89 C 68 90, 24 74, 28 47 C 30 33, 58 18, 102 15" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="rgba(247, 238, 222, 0.7)"/>
+  <!-- Hand-lettered bold title -->
+  <text x="124" y="46" font-family="'Caveat', 'Comic Sans MS', cursive, sans-serif" font-size="26" font-weight="700" fill="#2E1C0C" text-anchor="middle">Supports</text>
+  <text x="124" y="72" font-family="'Caveat', 'Comic Sans MS', cursive, sans-serif" font-size="26" font-weight="700" fill="#2E1C0C" text-anchor="middle">Healthy Gut</text>
+  <!-- Extended curved pointer arrow aimed directly down-right at Strawberry box -->
+  <path d="M 160 88 C 178 104, 194 125, 202 150" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 188 145 L 202 150 L 204 136" 
+        stroke="#2E1C0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,24 @@
+{
+  "name": "fibervita-store",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@cashfreepayments/cashfree-js": "^1.0.7",
+    "firebase": "^13.4.0",
+    "framer-motion": "^11.2.6",
+    "lucide-react": "^0.378.0",
+    "next": "^16.4.5",
+    "react": "^18",
+    "react-dom": "^18",
+    "three": "^0.187.0"
+  },
+  "overrides": {
+    "postcss": "^8.4.45"
+  }
+}
