@@ -1,8 +1,9 @@
-import { Fraunces, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, Playfair_Display, Plus_Jakarta_Sans, Caveat } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import CartDrawer from './components/CartDrawer';
+import { SITE_URL, BRAND_NAME, DEFAULT_OG_IMAGE, toAbsoluteUrl } from '../lib/seo';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -27,22 +28,49 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700', '800'],
 });
 
+const caveat = Caveat({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-caveat',
+  weight: ['600', '700'],
+});
+
 export const metadata = {
-  title: 'FIBERVITA | 100% Natural Prebiotic Psyllium Husk Fibre',
-  description: 'Daily digestive wellness with 100% natural ultra-refined prebiotic psyllium husk fibre. Marketed by Satu Pharmtech LLP.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'FIBERVITA | 100% Natural Prebiotic Psyllium Husk Fibre',
+    template: '%s',
+  },
+  description:
+    'Daily digestive wellness with 100% natural ultra-refined prebiotic psyllium husk fibre. Marketed by Satu Pharmtech LLP.',
+  openGraph: {
+    siteName: BRAND_NAME,
+    locale: 'en_IN',
+    type: 'website',
+    images: [
+      {
+        url: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+        width: 1200,
+        height: 630,
+        alt: 'FIBERVITA Daily Prebiotic Psyllium Husk Sachets',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${playfair.variable} ${jakarta.variable}`}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link 
-          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Playfair+Display:ital,wght@0,600..900;1,600..900&family=Plus+Jakarta+Sans:wght@400..800&family=Caveat:wght@600;700&display=swap" 
-          rel="stylesheet" 
-        />
-      </head>
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${playfair.variable} ${jakarta.variable} ${caveat.variable}`}
+    >
       <body>
         <AuthProvider>
           <CartProvider>

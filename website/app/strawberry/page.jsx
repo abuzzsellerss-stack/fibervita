@@ -1,10 +1,20 @@
 import ProductDetailView from '../components/ProductDetailView';
+import JsonLd from '../components/JsonLd';
+import { buildPageMetadata, buildProductJsonLd } from '../../lib/seo';
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: 'FIBERVITA Sweet Strawberry | Daily Plant-Based Psyllium Husk Sachets',
   description:
     'Delicious Sweet Strawberry psyllium husk dietary fibre sachets (30 × 4.5g). 0g sugar, prebiotic gut nourishment, beats evening bloating & sweet cravings naturally.',
-};
+  path: '/strawberry',
+  image: '/products/strawberry/Image 1.jpg',
+  keywords: [
+    'FIBERVITA Sweet Strawberry',
+    'strawberry psyllium husk sachets',
+    'zero sugar prebiotic fiber',
+    'bloating relief fibre drink',
+  ],
+});
 
 const strawberryProduct = {
   slug: 'strawberry',
@@ -204,5 +214,10 @@ const strawberryProduct = {
 };
 
 export default function StrawberryProductPage() {
-  return <ProductDetailView product={strawberryProduct} />;
+  return (
+    <>
+      <JsonLd data={buildProductJsonLd(strawberryProduct)} />
+      <ProductDetailView product={strawberryProduct} />
+    </>
+  );
 }

@@ -1,10 +1,20 @@
 import ProductDetailView from '../components/ProductDetailView';
+import JsonLd from '../components/JsonLd';
+import { buildPageMetadata, buildProductJsonLd } from '../../lib/seo';
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: 'FIBERVITA Plain 100% Natural | Pure Prebiotic Psyllium Husk Sachets',
   description:
     '100% Pure single-ingredient Plantago Ovata psyllium husk (30 × 5.5g sachets). Unflavored, zero additives, blends invisibly into smoothies, oats, roti dough & keto baking.',
-};
+  path: '/plain',
+  image: '/products/plain/Image 1.jpg',
+  keywords: [
+    'FIBERVITA Plain 100%',
+    'pure Plantago Ovata psyllium husk',
+    'unflavored isabgol sachets',
+    'keto gluten free baking psyllium',
+  ],
+});
 
 const plainProduct = {
   slug: 'plain',
@@ -201,5 +211,10 @@ const plainProduct = {
 };
 
 export default function PlainProductPage() {
-  return <ProductDetailView product={plainProduct} />;
+  return (
+    <>
+      <JsonLd data={buildProductJsonLd(plainProduct)} />
+      <ProductDetailView product={plainProduct} />
+    </>
+  );
 }
