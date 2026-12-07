@@ -127,7 +127,7 @@ export default function ProductDetailView({ product }) {
 
           <div className="pdp-hero-grid">
             {/* LEFT COLUMN: GALLERY + CERTIFICATION BADGES */}
-            <div>
+            <div style={{ minWidth: 0, width: '100%' }}>
               <ProductGallery
                 images={product.gallery}
                 captions={product.galleryCaptions}
@@ -141,7 +141,7 @@ export default function ProductDetailView({ product }) {
                 style={{
                   marginTop: '24px',
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(2, 1fr)',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                   gap: '14px',
                 }}
               >
