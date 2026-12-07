@@ -47,9 +47,9 @@ const strawberryProduct = {
   ],
   galleryCaptions: [
     'Box of 30 Sachets + Fresh Strawberries',
+    'Box & Travel Sachet on Travertine Stone',
     'Smooth Mixing in Chilled Water',
     'Box, Sachet & Natural Fiber Flatlay',
-    'Delicious Berry Daily Wellness',
     'Close-Up Travel-Safe 4.5g Sachet',
     'Verified Daily Digestive Benefits',
     'Official Nutrition Facts & FSSAI Label',

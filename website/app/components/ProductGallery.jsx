@@ -15,7 +15,7 @@ export default function ProductGallery({
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
 
-  const activeImage = images[selectedIndex] || images[0] || '/orange.png';
+  const activeImage = images[selectedIndex] || images[0] || '/products/orange/Image 1.jpg';
   const activeCaption = captions[selectedIndex] || `Product View ${selectedIndex + 1}`;
 
   const handleMouseMove = (e) => {
