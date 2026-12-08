@@ -1,8 +1,10 @@
+import Script from 'next/script';
 import { Fraunces, Playfair_Display, Plus_Jakarta_Sans, Caveat } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import CartDrawer from './components/CartDrawer';
+import InstallAppBanner from './components/InstallAppBanner';
 import { SITE_URL, BRAND_NAME, DEFAULT_OG_IMAGE, toAbsoluteUrl } from '../lib/seo';
 
 const fraunces = Fraunces({
@@ -66,6 +68,15 @@ export const metadata = {
   verification: {
     google: 'YwyYlQnpHkzgh2G4mkAxi9Altur2OdJ1Akh6QL7tmdI',
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'FIBERVITA',
+  },
+};
+
+export const viewport = {
+  themeColor: '#2D114D',
 };
 
 export default function RootLayout({ children }) {
@@ -75,10 +86,14 @@ export default function RootLayout({ children }) {
       className={`${fraunces.variable} ${playfair.variable} ${jakarta.variable} ${caveat.variable}`}
     >
       <body>
+        <Script id="pwa-install-prompt-capture" strategy="beforeInteractive">
+          {`window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstallPrompt=e;window.dispatchEvent(new Event('fibervita:installpromptready'));});`}
+        </Script>
         <AuthProvider>
           <CartProvider>
             {children}
             <CartDrawer />
+            <InstallAppBanner />
           </CartProvider>
         </AuthProvider>
       </body>
