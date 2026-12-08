@@ -8,6 +8,8 @@ import {
   getSubscribedUnitPrice,
 } from '../../lib/catalog';
 
+export const SUBSCRIPTIONS_ENABLED = false;
+
 export {
   CATALOG_PRODUCTS,
   PROMO_OFFERS,
@@ -54,7 +56,12 @@ export function CartProvider({ children }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          setCart(parsed);
+          setCart(
+            parsed.map((item) => ({
+              ...item,
+              isSubscription: SUBSCRIPTIONS_ENABLED ? Boolean(item.isSubscription) : false,
+            }))
+          );
         }
       }
       const savedOffer = localStorage.getItem('fibervita_offer');
@@ -90,13 +97,15 @@ export function CartProvider({ children }) {
       if (existingIndex > -1) {
         const updated = [...prevCart];
         const newQty = Math.min(10, updated[existingIndex].quantity + quantity);
+        const resolvedSub = SUBSCRIPTIONS_ENABLED
+          ? typeof product.isSubscription === 'boolean'
+            ? product.isSubscription
+            : Boolean(updated[existingIndex].isSubscription)
+          : false;
         updated[existingIndex] = {
           ...updated[existingIndex],
           quantity: newQty,
-          isSubscription:
-            typeof product.isSubscription === 'boolean'
-              ? product.isSubscription
-              : Boolean(updated[existingIndex].isSubscription),
+          isSubscription: resolvedSub,
         };
         return updated;
       }
@@ -105,7 +114,7 @@ export function CartProvider({ children }) {
         {
           ...product,
           quantity: Math.min(10, quantity),
-          isSubscription: Boolean(product.isSubscription),
+          isSubscription: SUBSCRIPTIONS_ENABLED ? Boolean(product.isSubscription) : false,
         },
       ];
     });
@@ -127,6 +136,7 @@ export function CartProvider({ children }) {
   };
 
   const setItemSubscription = (id, isSubscription) => {
+    if (!SUBSCRIPTIONS_ENABLED) return;
     setCart((prevCart) =>
       prevCart.map((item) =>
         item.id === id ? { ...item, isSubscription: Boolean(isSubscription) } : item
@@ -135,6 +145,7 @@ export function CartProvider({ children }) {
   };
 
   const subscribeAllMonthly = () => {
+    if (!SUBSCRIPTIONS_ENABLED) return;
     setCart((prevCart) => prevCart.map((item) => ({ ...item, isSubscription: true })));
   };
 
@@ -149,11 +160,13 @@ export function CartProvider({ children }) {
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const mrpSubtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const subscriptionDiscount = cart.reduce((sum, item) => {
-    if (!item.isSubscription) return sum;
-    const perUnitSave = item.price - getSubscribedUnitPrice(item.price);
-    return sum + perUnitSave * item.quantity;
-  }, 0);
+  const subscriptionDiscount = SUBSCRIPTIONS_ENABLED
+    ? cart.reduce((sum, item) => {
+        if (!item.isSubscription) return sum;
+        const perUnitSave = item.price - getSubscribedUnitPrice(item.price);
+        return sum + perUnitSave * item.quantity;
+      }, 0)
+    : 0;
   const subtotalAfterSub = mrpSubtotal - subscriptionDiscount;
 
   // Validate currently selected offer against current bag quantity
@@ -200,7 +213,7 @@ export function CartProvider({ children }) {
   const offerDiscount = activeOffer ? Math.min(subtotalAfterSub, activeOffer.discountAmount) : 0;
   const finalTotal = Math.max(0, subtotalAfterSub - offerDiscount);
   const totalSavings = subscriptionDiscount + offerDiscount;
-  const hasSubscription = cart.some((item) => item.isSubscription);
+  const hasSubscription = SUBSCRIPTIONS_ENABLED && cart.some((item) => item.isSubscription);
 
   return (
     <CartContext.Provider

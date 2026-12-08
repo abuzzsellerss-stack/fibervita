@@ -20,16 +20,19 @@ import {
 } from 'lucide-react';
 import ProductHeader from './ProductHeader';
 import ProductGallery from './ProductGallery';
-import { useCart } from '../context/CartContext';
+import { SUBSCRIPTIONS_ENABLED, useCart } from '../context/CartContext';
 
 export default function ProductDetailView({ product }) {
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
-  const [purchasePlan, setPurchasePlan] = useState('monthly'); // 'monthly' | 'one-time'
+  const [purchasePlan, setPurchasePlan] = useState(SUBSCRIPTIONS_ENABLED ? 'monthly' : 'one-time'); // 'monthly' | 'one-time'
   const [lifeTab, setLifeTab] = useState('day'); // 'day' | 'journey'
   const [openFaq, setOpenFaq] = useState(0);
 
-  const unitPrice = purchasePlan === 'monthly' ? Math.round(product.price * 0.85) : product.price;
+  const unitPrice =
+    SUBSCRIPTIONS_ENABLED && purchasePlan === 'monthly'
+      ? Math.round(product.price * 0.85)
+      : product.price;
 
   const handleAddToCart = (qtyOverride) => {
     const qty = typeof qtyOverride === 'number' ? qtyOverride : quantity;
@@ -42,7 +45,7 @@ export default function ProductDetailView({ product }) {
         price: product.price,
         image: product.gallery[0] || product.heroImage,
         sachets: product.sachets,
-        isSubscription: purchasePlan === 'monthly',
+        isSubscription: SUBSCRIPTIONS_ENABLED && purchasePlan === 'monthly',
       },
       qty
     );
@@ -354,7 +357,7 @@ export default function ProductDetailView({ product }) {
                         </div>
                         <div style={{ fontWeight: 900, fontSize: '0.98rem', color: '#2D114D', marginTop: '4px' }}>
                           ₹{unitPrice * pack.qty}
-                          {purchasePlan === 'monthly' && (
+                          {SUBSCRIPTIONS_ENABLED && purchasePlan === 'monthly' && (
                             <span style={{ fontSize: '0.72rem', textDecoration: 'line-through', color: '#78716C', marginLeft: '5px', fontWeight: 600 }}>
                               ₹{product.price * pack.qty}
                             </span>
@@ -366,79 +369,81 @@ export default function ProductDetailView({ product }) {
                 </div>
               </div>
 
-              {/* Monthly Subscription vs One-Time Selector */}
-              <div style={{ marginBottom: '18px' }}>
-                <div style={{ fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.06em', marginBottom: '10px', color: '#171717' }}>
-                  DELIVERY FREQUENCY:
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setPurchasePlan('monthly')}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '12px 14px',
-                      border: purchasePlan === 'monthly' ? '3.5px solid #2D114D' : '2.5px solid #171717',
-                      background: purchasePlan === 'monthly' ? '#FFF4DD' : '#FAF7F2',
-                      boxShadow: purchasePlan === 'monthly' ? '4px 4px 0px #2D114D' : 'none',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <span style={{ fontWeight: 900, fontSize: '0.98rem', color: '#171717' }}>
-                          🔄 Subscribe Monthly
-                        </span>
-                        <span style={{ background: '#2D114D', color: '#FFA107', fontSize: '0.68rem', fontWeight: 900, padding: '2px 7px' }}>
-                          SAVE 15%
-                        </span>
+              {/* Monthly Subscription vs One-Time Selector (hidden while Cashfree Subscriptions is inactive) */}
+              {SUBSCRIPTIONS_ENABLED && (
+                <div style={{ marginBottom: '18px' }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.06em', marginBottom: '10px', color: '#171717' }}>
+                    DELIVERY FREQUENCY:
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setPurchasePlan('monthly')}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '12px 14px',
+                        border: purchasePlan === 'monthly' ? '3.5px solid #2D114D' : '2.5px solid #171717',
+                        background: purchasePlan === 'monthly' ? '#FFF4DD' : '#FAF7F2',
+                        boxShadow: purchasePlan === 'monthly' ? '4px 4px 0px #2D114D' : 'none',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span style={{ fontWeight: 900, fontSize: '0.98rem', color: '#171717' }}>
+                            🔄 Subscribe Monthly
+                          </span>
+                          <span style={{ background: '#2D114D', color: '#FFA107', fontSize: '0.68rem', fontWeight: 900, padding: '2px 7px' }}>
+                            SAVE 15%
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#4A3A2C', marginTop: '3px' }}>
+                          Delivered every 30 days • Pause or cancel anytime
+                        </div>
                       </div>
-                      <div style={{ fontSize: '0.76rem', fontWeight: 600, color: '#4A3A2C', marginTop: '3px' }}>
-                        Delivered every 30 days • Pause or cancel anytime
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontWeight: 900, fontSize: '1.08rem', color: '#2D114D' }}>
+                          ₹{Math.round(product.price * 0.85)}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', textDecoration: 'line-through', color: '#78716C', fontWeight: 700 }}>
+                          ₹{product.price}
+                        </div>
                       </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontWeight: 900, fontSize: '1.08rem', color: '#2D114D' }}>
-                        ₹{Math.round(product.price * 0.85)}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPurchasePlan('one-time')}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '11px 14px',
+                        border: purchasePlan === 'one-time' ? '3.5px solid #171717' : '2.5px solid #171717',
+                        background: purchasePlan === 'one-time' ? '#FFFFFF' : '#FAF7F2',
+                        boxShadow: purchasePlan === 'one-time' ? '4px 4px 0px #171717' : 'none',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#171717' }}>
+                          One-Time Purchase
+                        </div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#4A3A2C' }}>
+                          Single order • Use code FIRST100 in bag for ₹100 OFF
+                        </div>
                       </div>
-                      <div style={{ fontSize: '0.75rem', textDecoration: 'line-through', color: '#78716C', fontWeight: 700 }}>
+                      <div style={{ fontWeight: 900, fontSize: '1.05rem', color: '#171717' }}>
                         ₹{product.price}
                       </div>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPurchasePlan('one-time')}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '11px 14px',
-                      border: purchasePlan === 'one-time' ? '3.5px solid #171717' : '2.5px solid #171717',
-                      background: purchasePlan === 'one-time' ? '#FFFFFF' : '#FAF7F2',
-                      boxShadow: purchasePlan === 'one-time' ? '4px 4px 0px #171717' : 'none',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#171717' }}>
-                        One-Time Purchase
-                      </div>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#4A3A2C' }}>
-                        Single order • Use code FIRST100 in bag for ₹100 OFF
-                      </div>
-                    </div>
-                    <div style={{ fontWeight: 900, fontSize: '1.05rem', color: '#171717' }}>
-                      ₹{product.price}
-                    </div>
-                  </button>
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Quantity & Big CTA Row */}
               <div style={{ display: 'flex', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
@@ -1287,8 +1292,8 @@ export default function ProductDetailView({ product }) {
 
           <div className="guarantee-mascot-col">
             <img
-              src="/strongman_transparent.png"
-              alt="Vintage Strongman Guarantee"
+              src="/guarantee_portrait.jpg"
+              alt="Smiling Fibervita customer holding a glass of citrus prebiotic fibre drink"
               className="guarantee-mascot-img"
             />
           </div>

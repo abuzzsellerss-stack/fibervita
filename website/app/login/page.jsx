@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import ProductHeader from '../components/ProductHeader';
 import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
+import { SUBSCRIPTIONS_ENABLED, useCart } from '../context/CartContext';
 import { signInWithFirebaseGoogle } from '../../lib/firebaseClient';
 import {
   Mail,
@@ -71,7 +71,7 @@ export default function LoginPage() {
   const [authError, setAuthError] = useState('');
 
   // Account dashboard state
-  const [activeTab, setActiveTab] = useState('subscriptions'); // 'subscriptions' | 'orders' | 'addresses'
+  const [activeTab, setActiveTab] = useState(SUBSCRIPTIONS_ENABLED ? 'subscriptions' : 'orders'); // 'subscriptions' | 'orders' | 'addresses'
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [newAddress, setNewAddress] = useState({
     label: 'Home',
@@ -148,7 +148,7 @@ export default function LoginPage() {
   const handleReorder = (order) => {
     order.items.forEach((item) => {
       const cat = catalogProducts.find((p) => p.id === item.id) || catalogProducts[0];
-      addToCart({ ...cat, isSubscription: item.isSubscription }, item.quantity);
+      addToCart({ ...cat, isSubscription: SUBSCRIPTIONS_ENABLED ? item.isSubscription : false }, item.quantity);
     });
   };
 
@@ -161,9 +161,13 @@ export default function LoginPage() {
         <div className="marquee-content" style={{ animationDuration: '26s' }}>
           {[0, 1].map((idx) => (
             <React.Fragment key={idx}>
-              <span className="marquee-item">MANAGE MONTHLY AUTO-SHIP (15% OFF)</span>
+              <span className="marquee-item">
+                {SUBSCRIPTIONS_ENABLED ? 'MANAGE MONTHLY AUTO-SHIP (15% OFF)' : 'TRACK ORDERS & 1-TAP REORDER'}
+              </span>
               <span className="marquee-dot">✦</span>
-              <span className="marquee-item">PAUSE OR SWAP FLAVORS ANYTIME</span>
+              <span className="marquee-item">
+                {SUBSCRIPTIONS_ENABLED ? 'PAUSE OR SWAP FLAVORS ANYTIME' : 'SAVED ADDRESSES FOR 1-CLICK CHECKOUT'}
+              </span>
               <span className="marquee-dot">✦</span>
               <span className="marquee-item">ENCRYPTED SERVER SESSIONS</span>
               <span className="marquee-dot">✦</span>
@@ -188,19 +192,29 @@ export default function LoginPage() {
               <div className="auth-eyebrow">FIBERVITA MEMBER PORTAL</div>
               <h1 className="auth-hero-title">
                 Your Daily Gut Ritual,{' '}
-                <span style={{ color: 'var(--accent-yellow)' }}>On Autopilot.</span>
+                <span style={{ color: 'var(--accent-yellow)' }}>
+                  {SUBSCRIPTIONS_ENABLED ? 'On Autopilot.' : 'Simplified.'}
+                </span>
               </h1>
               <p style={{ fontSize: '1.02rem', lineHeight: 1.6, opacity: 0.92, marginBottom: '26px' }}>
-                Create an account or sign in to unlock 15% monthly subscription savings, fast 1-click reorders, and complete delivery control.
+                {SUBSCRIPTIONS_ENABLED
+                  ? 'Create an account or sign in to unlock 15% monthly subscription savings, fast 1-click reorders, and complete delivery control.'
+                  : 'Create an account or sign in to track deliveries, unlock fast 1-click reorders, and save shipping addresses for instant checkout.'}
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {[
-                  {
-                    icon: <RefreshCw size={20} color="#FFA107" />,
-                    title: '15% OFF Every Monthly Refill (₹697 vs ₹820)',
-                    desc: 'Pause, skip 30 days, or swap flavors between Orange, Strawberry & Plain in 1 tap.',
-                  },
+                  SUBSCRIPTIONS_ENABLED
+                    ? {
+                        icon: <RefreshCw size={20} color="#FFA107" />,
+                        title: '15% OFF Every Monthly Refill (₹697 vs ₹820)',
+                        desc: 'Pause, skip 30 days, or swap flavors between Orange, Strawberry & Plain in 1 tap.',
+                      }
+                    : {
+                        icon: <RefreshCw size={20} color="#FFA107" />,
+                        title: 'Save Up to ₹300 With Combo Bundles',
+                        desc: 'Use FIRST100 (₹100 OFF), DUO150 (₹150 OFF on 2 boxes), or GUT300 (₹300 OFF on 3+ boxes).',
+                      },
                   {
                     icon: <Package size={20} color="#FF6A00" />,
                     title: 'Live Order History & 1-Tap Reorder',
@@ -481,7 +495,9 @@ export default function LoginPage() {
                 <div style={{ fontSize: '0.9rem', color: '#E9D8A6', fontWeight: 600, display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                   {user.phone && <span>📱 {user.phone}</span>}
                   {user.email && <span>✉️ {user.email}</span>}
-                  <span>• {subscriptions.filter((s) => s.status === 'active').length} Active Plans</span>
+                  {(SUBSCRIPTIONS_ENABLED || subscriptions.length > 0) && (
+                    <span>• {subscriptions.filter((s) => s.status === 'active').length} Active Plans</span>
+                  )}
                   <span>• {orders.length} Orders</span>
                 </div>
               </div>
@@ -534,7 +550,9 @@ export default function LoginPage() {
 
             <div className="account-tabs-row">
               {[
-                { id: 'subscriptions', label: `MONTHLY PLANS (${subscriptions.length})`, icon: <RefreshCw size={16} /> },
+                ...(SUBSCRIPTIONS_ENABLED || subscriptions.length > 0
+                  ? [{ id: 'subscriptions', label: `MONTHLY PLANS (${subscriptions.length})`, icon: <RefreshCw size={16} /> }]
+                  : []),
                 { id: 'orders', label: `ORDERS (${orders.length})`, icon: <Package size={16} /> },
                 { id: 'addresses', label: `ADDRESSES (${addresses.length})`, icon: <MapPin size={16} /> },
               ].map((tab) => (
@@ -551,9 +569,9 @@ export default function LoginPage() {
             </div>
 
             {/* TAB 1: MONTHLY SUBSCRIPTIONS */}
-            {activeTab === 'subscriptions' && (
+            {activeTab === 'subscriptions' && (SUBSCRIPTIONS_ENABLED || subscriptions.length > 0) && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                {subscriptions.length === 0 ? (
+                {subscriptions.length === 0 && SUBSCRIPTIONS_ENABLED ? (
                   <div className="account-empty-card">
                     <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', fontWeight: 900, color: '#2D114D', marginBottom: '8px' }}>
                       No Monthly Subscriptions Yet
@@ -591,7 +609,7 @@ export default function LoginPage() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => addToCart({ ...p, isSubscription: true }, 1)}
+                            onClick={() => addToCart({ ...p, isSubscription: SUBSCRIPTIONS_ENABLED }, 1)}
                             className="btn btn-primary"
                             style={{ width: '100%', padding: '9px 12px', fontSize: '0.8rem' }}
                           >

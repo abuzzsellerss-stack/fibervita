@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
 import { Activity, Heart, TrendingDown, Plane, IndianRupee, Timer, Crown, Moon, ArrowRight, Menu, X, ShoppingBag, User } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { SUBSCRIPTIONS_ENABLED, useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 
 // Pre-generated random-looking powder flakes to avoid hydration mismatch
@@ -37,7 +37,7 @@ const HERO_FLAVORS = {
     label: '🍊 ZESTY ORANGE',
     name: 'Zesty Orange Prebiotic Fiber',
     badge: 'AFTERNOON HYDRATION • 30 SACHETS',
-    image: '/products/orange/Box-Flow.jpg',
+    image: '/products/orange/Box-Flow.png',
     accent: '#FF6A00',
     desc: 'Refreshing sweet citrus profile. The afternoon ritual that curbs 3 PM snack cravings before they start.',
     price: '₹820',
@@ -48,7 +48,7 @@ const HERO_FLAVORS = {
     label: '🍓 SWEET STRAWBERRY',
     name: 'Sweet Strawberry Prebiotic Fiber',
     badge: 'SMOOTHIE BOOSTER • 30 SACHETS',
-    image: '/products/strawberry/Box-Flow.jpg',
+    image: '/products/strawberry/Box-Flow.png',
     accent: '#FF0055',
     desc: 'Dessert-like berry sweetness with zero added sugar. Blends effortlessly into morning shakes, yogurt, or cold water.',
     price: '₹820',
@@ -59,7 +59,7 @@ const HERO_FLAVORS = {
     label: '🌾 PLAIN 100%',
     name: '100% Pure Unflavored Prebiotic Fiber',
     badge: 'INVISIBLE FIBRE • 30 SACHETS',
-    image: '/products/plain/Box-Flow.jpg',
+    image: '/products/plain/Box-Flow.png',
     accent: '#B8860B',
     desc: 'Completely unflavored ultra-refined ispaghula husk. Mixes invisibly into oatmeal, protein shakes, soups, or baking.',
     price: '₹820',
@@ -427,7 +427,7 @@ export default function Home() {
             <div className="product-card" style={{ display: 'flex', flexDirection: 'column' }}>
               <Link href="/orange" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
                 <div className="product-image-container" style={{ background: '#ffe4cc', padding: 0, cursor: 'pointer' }}>
-                  <img src="/products/orange/Box-Flow.jpg" alt="Zesty Orange Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src="/products/orange/Box-Flow.png" alt="Zesty Orange Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
               </Link>
               <div className="product-info" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -465,7 +465,7 @@ export default function Home() {
                           slug: 'orange',
                           name: 'FIBERVITA Zesty Sun Orange',
                           price: 820,
-                          image: '/products/orange/Box-Flow.jpg',
+                          image: '/products/orange/Box-Flow.png',
                           sachets: '30 Sachets',
                         },
                         1
@@ -490,7 +490,7 @@ export default function Home() {
             <div className="product-card" style={{ display: 'flex', flexDirection: 'column' }}>
               <Link href="/strawberry" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
                 <div className="product-image-container" style={{ background: '#ffccd8', padding: 0, cursor: 'pointer' }}>
-                  <img src="/products/strawberry/Box-Flow.jpg" alt="Sweet Strawberry Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src="/products/strawberry/Box-Flow.png" alt="Sweet Strawberry Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
               </Link>
               <div className="product-info" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -528,7 +528,7 @@ export default function Home() {
                           slug: 'strawberry',
                           name: 'FIBERVITA Sweet Strawberry',
                           price: 820,
-                          image: '/products/strawberry/Box-Flow.jpg',
+                          image: '/products/strawberry/Box-Flow.png',
                           sachets: '30 Sachets',
                         },
                         1
@@ -553,7 +553,7 @@ export default function Home() {
             <div className="product-card" style={{ display: 'flex', flexDirection: 'column' }}>
               <Link href="/plain" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
                 <div className="product-image-container" style={{ background: '#e0e0e0', padding: 0, cursor: 'pointer' }}>
-                  <img src="/products/plain/Box-Flow.jpg" alt="Plain 100% Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src="/products/plain/Box-Flow.png" alt="Plain 100% Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
               </Link>
               <div className="product-info" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -591,7 +591,7 @@ export default function Home() {
                           slug: 'plain',
                           name: 'FIBERVITA Plain 100% Natural',
                           price: 820,
-                          image: '/products/plain/Box-Flow.jpg',
+                          image: '/products/plain/Box-Flow.png',
                           sachets: '30 Sachets',
                         },
                         1
@@ -884,6 +884,7 @@ export default function Home() {
         </div>
       </section>
 
+      {SUBSCRIPTIONS_ENABLED && (
       <section className="subscribe-section" style={{ padding: '120px 0', background: 'linear-gradient(135deg, #FFB834 0%, #FF6A00 100%)', borderBottom: 'var(--border-thick)', position: 'relative', overflow: 'hidden' }}>
         
         <div className="container" style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
@@ -984,6 +985,7 @@ export default function Home() {
 
         </div>
       </section>
+      )}
 
       <section className="guarantee-section">
         <div className="container guarantee-container">
@@ -1004,12 +1006,12 @@ export default function Home() {
             </a>
           </div>
 
-          {/* Mascot Column */}
+          {/* Editorial Portrait Column */}
           <div className="guarantee-mascot-col">
-            <img 
-              src="/strongman_transparent.png" 
-              alt="Vintage Strongman Guarantee" 
-              className="guarantee-mascot-img" 
+            <img
+              src="/guarantee_portrait.jpg"
+              alt="Smiling Fibervita customer holding a glass of citrus prebiotic fibre drink"
+              className="guarantee-mascot-img"
             />
           </div>
 

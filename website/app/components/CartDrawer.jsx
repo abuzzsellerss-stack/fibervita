@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { load as loadCashfree } from '@cashfreepayments/cashfree-js';
-import { X, Truck, ShieldCheck, Trash2, Tag, RefreshCw, Sparkles, Plus, Check, User } from 'lucide-react';
+import { X, Truck, ShieldCheck, Trash2, Tag, RefreshCw, Sparkles, Plus, Check, User, ChevronDown, ChevronUp } from 'lucide-react';
 import {
+  SUBSCRIPTIONS_ENABLED,
   useCart,
   getSubscribedUnitPrice,
 } from '../context/CartContext';
@@ -20,7 +21,6 @@ export default function CartDrawer() {
     addToCart,
     updateQuantity,
     setItemSubscription,
-    subscribeAllMonthly,
     removeFromCart,
     clearCart,
     totalItems,
@@ -40,6 +40,7 @@ export default function CartDrawer() {
   const [checkoutStep, setCheckoutStep] = useState(false);
   const [occFallbackRequired, setOccFallbackRequired] = useState(false);
   const [editingQuickPhone, setEditingQuickPhone] = useState(false);
+  const [showOffers, setShowOffers] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', address: '' });
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
@@ -190,20 +191,16 @@ export default function CartDrawer() {
   const missingFlavors = catalogProducts.filter((p) => !cartIds.has(p.id));
   const suggestedProducts = missingFlavors.length > 0 ? missingFlavors : catalogProducts.slice(0, 2);
 
-  // Calculate potential savings if user switches all unsubscribed items to Monthly (15% OFF)
-  const potentialMonthlyExtraSavings = cart.reduce((sum, item) => {
-    if (item.isSubscription) return sum;
-    return sum + (item.price - getSubscribedUnitPrice(item.price)) * item.quantity;
-  }, 0);
-
   const shippingBannerText =
     totalItems === 0
-      ? 'FREE EXPRESS SHIPPING + UP TO 15% OFF MONTHLY!'
+      ? SUBSCRIPTIONS_ENABLED
+        ? 'Free Express Shipping • Save 15% with Monthly'
+        : 'Free Express Shipping on all orders • Code FIRST100 for ₹100 OFF'
       : totalItems === 1
-        ? 'FREE SHIPPING • Add 1 more box for ₹150 OFF (DUO150)!'
+        ? 'Free Shipping unlocked • Add 1 more box for ₹150 OFF (DUO150)'
         : totalItems === 2
-          ? 'COMBO UNLOCKED: Use DUO150 (₹150 OFF) or add 1 for ₹300 OFF!'
-          : 'MAX VALUE UNLOCKED: Apply GUT300 for ₹300 OFF!';
+          ? 'Combo unlocked: Apply DUO150 (₹150 OFF) or add 1 for ₹300 OFF'
+          : 'Max savings unlocked: Apply GUT300 for ₹300 OFF';
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', justifyContent: 'flex-end' }}>
@@ -240,24 +237,24 @@ export default function CartDrawer() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '16px 20px',
-            borderBottom: '4px solid #171717',
+            padding: '13px 18px',
+            borderBottom: '3px solid #171717',
             background: '#2D114D',
             color: '#FAF7F2',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 900, letterSpacing: '0.01em' }}>
+            <span style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 900, letterSpacing: '0.01em' }}>
               YOUR BAG
             </span>
             <span
               style={{
-                fontSize: '0.85rem',
+                fontSize: '0.8rem',
                 fontWeight: 900,
                 background: '#FFA107',
                 color: '#171717',
                 border: '2px solid #171717',
-                padding: '2px 10px',
+                padding: '1px 9px',
               }}
             >
               {totalItems}
@@ -269,10 +266,10 @@ export default function CartDrawer() {
             aria-label="Close cart"
             style={{
               background: '#FAF7F2',
-              border: '3px solid #171717',
-              boxShadow: '3px 3px 0px #171717',
-              width: '36px',
-              height: '36px',
+              border: '2.5px solid #171717',
+              boxShadow: '2px 2px 0px #171717',
+              width: '32px',
+              height: '32px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -280,30 +277,30 @@ export default function CartDrawer() {
               color: '#171717',
             }}
           >
-            <X size={20} strokeWidth={3} />
+            <X size={18} strokeWidth={3} />
           </button>
         </div>
 
         {/* Shipping & Bundle Progress Banner */}
         <div
           style={{
-            background: '#FFF4DD',
-            borderBottom: '3px solid #171717',
-            padding: '9px 16px',
-            fontSize: '0.78rem',
-            color: '#171717',
-            fontWeight: 800,
+            background: '#FFF6E6',
+            borderBottom: '1.5px solid #E5D9C3',
+            padding: '8px 18px',
+            fontSize: '0.76rem',
+            color: '#4A3A2C',
+            fontWeight: 700,
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
           }}
         >
-          <Truck size={17} strokeWidth={2.5} color="#FF6A00" style={{ flexShrink: 0 }} />
+          <Truck size={15} strokeWidth={2.5} color="#FF6A00" style={{ flexShrink: 0 }} />
           <span>{shippingBannerText}</span>
         </div>
 
         {/* Scrollable Cart Body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '16px 18px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '14px 18px' }}>
           {orderPlaced ? (
             <div
               style={{
@@ -394,7 +391,13 @@ export default function CartDrawer() {
                 Your bag is empty
               </h4>
               <p style={{ color: '#4A3A2C', fontSize: '0.92rem', marginBottom: '20px' }}>
-                Subscribe Monthly & save <strong>15% OFF (₹697/box)</strong> on every delivery:
+                {SUBSCRIPTIONS_ENABLED ? (
+                  <>
+                    Subscribe Monthly &amp; save <strong>15% OFF (₹697/box)</strong> on every delivery:
+                  </>
+                ) : (
+                  <>Pick your daily Fibervita flavour to get started:</>
+                )}
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {catalogProducts.map((item) => (
@@ -405,8 +408,7 @@ export default function CartDrawer() {
                       alignItems: 'center',
                       gap: '10px',
                       background: '#FFFFFF',
-                      border: '3px solid #171717',
-                      boxShadow: '4px 4px 0px #171717',
+                      border: '2px solid #171717',
                       padding: '10px',
                       textAlign: 'left',
                     }}
@@ -414,7 +416,7 @@ export default function CartDrawer() {
                     <img
                       src={item.image}
                       alt={item.name}
-                      style={{ width: '54px', height: '54px', objectFit: 'cover', border: '2px solid #171717' }}
+                      style={{ width: '54px', height: '54px', objectFit: 'cover', border: '1.5px solid #171717' }}
                     />
                     <div style={{ flex: 1 }}>
                       <Link
@@ -428,17 +430,22 @@ export default function CartDrawer() {
                         {item.benefitTag}
                       </div>
                       <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#2D114D', marginTop: '2px' }}>
-                        ₹697/mo <span style={{ textDecoration: 'line-through', color: '#78716C', fontWeight: 600 }}>₹820</span>
+                        {SUBSCRIPTIONS_ENABLED ? (
+                          <>
+                            ₹697/mo <span style={{ textDecoration: 'line-through', color: '#78716C', fontWeight: 600 }}>₹{item.price}</span>
+                          </>
+                        ) : (
+                          <>₹{item.price} · 30 Sachets</>
+                        )}
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => addToCart({ ...item, isSubscription: true }, 1)}
+                      onClick={() => addToCart({ ...item, isSubscription: SUBSCRIPTIONS_ENABLED }, 1)}
                       style={{
                         background: item.accentColor,
                         color: item.id === 'plain' ? '#171717' : '#FFFFFF',
-                        border: '2.5px solid #171717',
-                        boxShadow: '3px 3px 0px #171717',
+                        border: '2px solid #171717',
                         padding: '8px 11px',
                         fontWeight: 900,
                         fontSize: '0.75rem',
@@ -446,7 +453,7 @@ export default function CartDrawer() {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      + SUB 15%
+                      {SUBSCRIPTIONS_ENABLED ? '+ SUB 15%' : '+ ADD'}
                     </button>
                   </div>
                 ))}
@@ -703,8 +710,8 @@ export default function CartDrawer() {
               </button>
             </form>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {/* 1. Cart Items + Per-Item Monthly Subscription Toggle */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {/* 1. Cart Items + Clean Segmented Purchase Mode Toggle */}
               {cart.map((item) => {
                 const subUnit = getSubscribedUnitPrice(item.price);
                 const activeUnit = item.isSubscription ? subUnit : item.price;
@@ -716,8 +723,7 @@ export default function CartDrawer() {
                     key={item.id}
                     style={{
                       padding: '12px',
-                      border: '3px solid #171717',
-                      boxShadow: '5px 5px 0px #171717',
+                      border: '2px solid #171717',
                       background: '#FFFFFF',
                     }}
                   >
@@ -726,17 +732,17 @@ export default function CartDrawer() {
                         src={item.image}
                         alt={item.name}
                         style={{
-                          width: '66px',
-                          height: '66px',
+                          width: '60px',
+                          height: '60px',
                           objectFit: 'cover',
-                          border: '2px solid #171717',
+                          border: '1.5px solid #171717',
                           background: '#FFF4DD',
                           flexShrink: 0,
                         }}
                       />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
-                          <h4 style={{ fontFamily: 'var(--font-serif)', margin: 0, fontSize: '1rem', fontWeight: 800, color: '#171717' }}>
+                          <h4 style={{ fontFamily: 'var(--font-serif)', margin: 0, fontSize: '0.96rem', fontWeight: 800, color: '#171717' }}>
                             {item.name}
                           </h4>
                           <button
@@ -744,28 +750,29 @@ export default function CartDrawer() {
                             style={{
                               background: 'none',
                               border: 'none',
-                              color: '#4A3A2C',
+                              color: '#78716C',
                               cursor: 'pointer',
                               padding: '2px',
                             }}
                             title="Remove item"
+                            aria-label={`Remove ${item.name}`}
                           >
-                            <Trash2 size={16} />
+                            <Trash2 size={15} />
                           </button>
                         </div>
 
-                        <div style={{ fontSize: '0.76rem', color: '#4A3A2C', fontWeight: 600, margin: '2px 0 8px 0' }}>
+                        <div style={{ fontSize: '0.74rem', color: '#6B5B4E', fontWeight: 600, margin: '1px 0 8px 0' }}>
                           {item.sachets || '30 Sachets'}
                         </div>
 
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <div
                             style={{
-                              display: 'flex',
+                              display: 'inline-flex',
                               alignItems: 'center',
-                              border: '2.5px solid #171717',
+                              border: '1.5px solid #171717',
                               background: '#FAF7F2',
-                              height: '28px',
+                              height: '26px',
                             }}
                           >
                             <button
@@ -774,16 +781,16 @@ export default function CartDrawer() {
                               style={{
                                 background: 'none',
                                 border: 'none',
-                                width: '26px',
+                                width: '24px',
                                 height: '100%',
                                 cursor: 'pointer',
-                                fontWeight: 900,
+                                fontWeight: 800,
                                 color: '#171717',
                               }}
                             >
                               -
                             </button>
-                            <span style={{ padding: '0 9px', fontSize: '0.88rem', fontWeight: 800, color: '#171717' }}>
+                            <span style={{ padding: '0 8px', fontSize: '0.84rem', fontWeight: 800, color: '#171717' }}>
                               {item.quantity}
                             </span>
                             <button
@@ -792,10 +799,10 @@ export default function CartDrawer() {
                               style={{
                                 background: 'none',
                                 border: 'none',
-                                width: '26px',
+                                width: '24px',
                                 height: '100%',
                                 cursor: 'pointer',
-                                fontWeight: 900,
+                                fontWeight: 800,
                                 color: '#171717',
                               }}
                             >
@@ -805,11 +812,11 @@ export default function CartDrawer() {
 
                           <div style={{ textAlign: 'right' }}>
                             {item.isSubscription && (
-                              <span style={{ fontSize: '0.78rem', textDecoration: 'line-through', color: '#78716C', marginRight: '6px', fontWeight: 700 }}>
+                              <span style={{ fontSize: '0.76rem', textDecoration: 'line-through', color: '#78716C', marginRight: '6px', fontWeight: 600 }}>
                                 ₹{mrpLine}
                               </span>
                             )}
-                            <span style={{ fontSize: '1.05rem', fontWeight: 900, color: '#2D114D' }}>
+                            <span style={{ fontSize: '1rem', fontWeight: 900, color: '#2D114D' }}>
                               ₹{activeLine}
                             </span>
                           </div>
@@ -817,271 +824,272 @@ export default function CartDrawer() {
                       </div>
                     </div>
 
-                    {/* Per-Item Monthly Subscribe Toggle */}
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '1fr 1fr',
-                        gap: '6px',
-                        marginTop: '10px',
-                        paddingTop: '10px',
-                        borderTop: '2px dashed #E5E7EB',
-                      }}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setItemSubscription(item.id, false)}
-                        style={{
-                          padding: '6px 8px',
-                          border: !item.isSubscription ? '2.5px solid #171717' : '1.5px solid #D6D3D1',
-                          background: !item.isSubscription ? '#FAF7F2' : '#FFFFFF',
-                          fontWeight: !item.isSubscription ? 800 : 600,
-                          fontSize: '0.72rem',
-                          color: '#171717',
-                          cursor: 'pointer',
-                          textAlign: 'center',
-                        }}
-                      >
-                        One-Time • ₹{item.price}
-                      </button>
+                    {/* Clean Segmented Toggle: One-Time vs Monthly Subscribe (when active) */}
+                    {SUBSCRIPTIONS_ENABLED && (
+                      <>
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: '1fr 1fr',
+                            gap: '4px',
+                            marginTop: '10px',
+                            padding: '3px',
+                            background: '#FAF7F2',
+                            border: '1.5px solid #E2D9CC',
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setItemSubscription(item.id, false)}
+                            style={{
+                              padding: '6px 8px',
+                              border: !item.isSubscription ? '1.5px solid #171717' : '1.5px solid transparent',
+                              background: !item.isSubscription ? '#FFFFFF' : 'transparent',
+                              fontWeight: !item.isSubscription ? 800 : 600,
+                              fontSize: '0.73rem',
+                              color: !item.isSubscription ? '#171717' : '#6B5B4E',
+                              cursor: 'pointer',
+                              textAlign: 'center',
+                            }}
+                          >
+                            One-Time · ₹{item.price}
+                          </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setItemSubscription(item.id, true)}
-                        style={{
-                          padding: '6px 8px',
-                          border: item.isSubscription ? '2.5px solid #2D114D' : '2px dashed #FF6A00',
-                          background: item.isSubscription ? '#2D114D' : '#FFF4DD',
-                          fontWeight: 900,
-                          fontSize: '0.72rem',
-                          color: item.isSubscription ? '#FFA107' : '#2D114D',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <RefreshCw size={11} />
-                        <span>Monthly • ₹{subUnit} (15% OFF)</span>
-                      </button>
-                    </div>
-                    {item.isSubscription && (
-                      <div style={{ fontSize: '0.7rem', color: '#059669', fontWeight: 800, marginTop: '5px', textAlign: 'center' }}>
-                        ✓ Auto-delivered monthly • Saving ₹{(item.price - subUnit) * item.quantity}/mo • Cancel anytime
-                      </div>
+                          <button
+                            type="button"
+                            onClick={() => setItemSubscription(item.id, true)}
+                            style={{
+                              padding: '6px 8px',
+                              border: item.isSubscription ? '1.5px solid #2D114D' : '1.5px solid transparent',
+                              background: item.isSubscription ? '#2D114D' : 'transparent',
+                              fontWeight: item.isSubscription ? 800 : 700,
+                              fontSize: '0.73rem',
+                              color: item.isSubscription ? '#FFA107' : '#2D114D',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            <RefreshCw size={11} />
+                            <span>Subscribe · ₹{subUnit} (-15%)</span>
+                          </button>
+                        </div>
+                        {item.isSubscription && (
+                          <div style={{ fontSize: '0.7rem', color: '#059669', fontWeight: 700, marginTop: '6px', textAlign: 'center' }}>
+                            ✓ Auto-refills every 30 days · Saving ₹{(item.price - subUnit) * item.quantity}/mo · Cancel anytime
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 );
               })}
 
-              {/* 2. Quick Monthly Subscribe Upgrade Prompt (if any item isn't subscribed yet) */}
-              {potentialMonthlyExtraSavings > 0 && (
-                <div
-                  style={{
-                    background: '#2D114D',
-                    color: '#FAF7F2',
-                    border: '3px solid #171717',
-                    boxShadow: '4px 4px 0px #FFA107',
-                    padding: '12px 14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                  }}
-                >
-                  <div style={{ fontSize: '0.78rem', lineHeight: 1.35 }}>
-                    <div style={{ color: '#FFA107', fontWeight: 900, fontSize: '0.84rem', marginBottom: '2px' }}>
-                      SUBSCRIBE MONTHLY &amp; SAVE 15%!
-                    </div>
-                    Save <strong>₹{potentialMonthlyExtraSavings}</strong> today + free auto-refills every 30 days.
-                  </div>
-                  <button
-                    type="button"
-                    onClick={subscribeAllMonthly}
-                    style={{
-                      background: '#FFA107',
-                      color: '#171717',
-                      border: '2.5px solid #171717',
-                      padding: '8px 10px',
-                      fontWeight: 900,
-                      fontSize: '0.74rem',
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    SAVE ₹{potentialMonthlyExtraSavings} NOW
-                  </button>
-                </div>
-              )}
-
-              {/* 3. Offers & Promo Codes Section */}
+              {/* 2. Collapsible Offers & Promo Codes */}
               <div
                 style={{
                   background: '#FFFFFF',
-                  border: '3px solid #171717',
-                  boxShadow: '4px 4px 0px #171717',
-                  padding: '12px',
+                  border: '1.5px solid #171717',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 900, fontSize: '0.84rem', color: '#2D114D' }}>
-                    <Tag size={15} color="#FF0055" strokeWidth={2.5} />
-                    <span>OFFERS &amp; COMBO SAVINGS</span>
-                  </div>
-                  {activeOffer && (
-                    <span style={{ fontSize: '0.7rem', fontWeight: 900, color: '#059669' }}>
-                      {activeOffer.code} APPLIED (-₹{offerDiscount})
+                <button
+                  type="button"
+                  onClick={() => setShowOffers((prev) => !prev)}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    padding: '10px 12px',
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                    <Tag size={15} color="#FF0055" strokeWidth={2.5} style={{ flexShrink: 0 }} />
+                    <span style={{ fontWeight: 800, fontSize: '0.8rem', color: '#171717' }}>
+                      Offers &amp; Promo Codes
                     </span>
-                  )}
-                </div>
-
-                {/* Coupon Code Entry */}
-                <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
-                  <input
-                    type="text"
-                    placeholder="Enter code (e.g. FIRST100)"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    style={{
-                      flex: 1,
-                      padding: '7px 10px',
-                      border: '2.5px solid #171717',
-                      background: '#FAF7F2',
-                      fontSize: '0.8rem',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleApplyCode(couponInput)}
-                    style={{
-                      background: '#171717',
-                      color: '#FFA107',
-                      border: '2.5px solid #171717',
-                      padding: '0 14px',
-                      fontWeight: 900,
-                      fontSize: '0.78rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    APPLY
-                  </button>
-                </div>
-
-                {offerFeedback && (
-                  <div
-                    style={{
-                      fontSize: '0.74rem',
-                      fontWeight: 700,
-                      color: offerFeedback.ok ? '#059669' : '#DC2626',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    {offerFeedback.message}
                   </div>
-                )}
 
-                {/* Selectable Offer Cards */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {promoOffers.map((offer) => {
-                    const isApplied = activeOffer?.code === offer.code;
-                    const isUnlocked = totalItems >= offer.minQty;
-                    const needCount = offer.minQty - totalItems;
-
-                    return (
-                      <div
-                        key={offer.code}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                    {activeOffer ? (
+                      <span
                         style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '8px',
-                          padding: '8px 10px',
-                          background: isApplied ? '#FFF4DD' : '#FAF7F2',
-                          border: isApplied ? '2.5px solid #2D114D' : '2px dashed #A8A29E',
+                          fontSize: '0.68rem',
+                          fontWeight: 900,
+                          color: '#065F46',
+                          background: '#ECFDF5',
+                          border: '1px solid #059669',
+                          padding: '2px 7px',
                         }}
                       >
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span
-                              style={{
-                                background: '#2D114D',
-                                color: '#FFA107',
-                                fontSize: '0.66rem',
-                                fontWeight: 900,
-                                padding: '2px 6px',
-                              }}
-                            >
-                              {offer.code}
-                            </span>
-                            <span style={{ fontWeight: 900, fontSize: '0.8rem', color: '#171717' }}>
-                              {offer.title}
-                            </span>
-                          </div>
-                          <div style={{ fontSize: '0.71rem', color: '#4A3A2C', fontWeight: 600, marginTop: '2px' }}>
-                            {offer.desc}
-                          </div>
-                        </div>
+                        {activeOffer.code} (-₹{offerDiscount})
+                      </span>
+                    ) : (
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#2D114D' }}>
+                        {promoOffers.length} available
+                      </span>
+                    )}
+                    {showOffers ? <ChevronUp size={16} color="#171717" /> : <ChevronDown size={16} color="#171717" />}
+                  </div>
+                </button>
 
-                        {isApplied ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              removeOfferCode();
-                              setOfferFeedback(null);
-                            }}
-                            style={{
-                              background: '#059669',
-                              color: '#FFFFFF',
-                              border: '2px solid #171717',
-                              padding: '5px 8px',
-                              fontWeight: 900,
-                              fontSize: '0.68rem',
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '3px',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            <Check size={11} strokeWidth={3} /> REMOVE
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleApplyCode(offer.code)}
-                            style={{
-                              background: isUnlocked ? '#FF0055' : '#E5E7EB',
-                              color: isUnlocked ? '#FFFFFF' : '#4A3A2C',
-                              border: '2px solid #171717',
-                              padding: '5px 9px',
-                              fontWeight: 900,
-                              fontSize: '0.68rem',
-                              cursor: 'pointer',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {isUnlocked ? 'APPLY' : `+${needCount} BOX`}
-                          </button>
-                        )}
+                {showOffers && (
+                  <div style={{ padding: '0 12px 12px', borderTop: '1px solid #EFECE6', paddingTop: '10px' }}>
+                    {/* Coupon Code Entry */}
+                    <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
+                      <input
+                        type="text"
+                        placeholder="Enter code (e.g. FIRST100)"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        style={{
+                          flex: 1,
+                          padding: '7px 10px',
+                          border: '1.5px solid #171717',
+                          background: '#FAF7F2',
+                          fontSize: '0.78rem',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleApplyCode(couponInput)}
+                        style={{
+                          background: '#171717',
+                          color: '#FFA107',
+                          border: '1.5px solid #171717',
+                          padding: '0 14px',
+                          fontWeight: 800,
+                          fontSize: '0.75rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        APPLY
+                      </button>
+                    </div>
+
+                    {offerFeedback && (
+                      <div
+                        style={{
+                          fontSize: '0.73rem',
+                          fontWeight: 700,
+                          color: offerFeedback.ok ? '#059669' : '#DC2626',
+                          marginBottom: '8px',
+                        }}
+                      >
+                        {offerFeedback.message}
                       </div>
-                    );
-                  })}
-                </div>
+                    )}
+
+                    {/* Selectable Offer Cards */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      {promoOffers.map((offer) => {
+                        const isApplied = activeOffer?.code === offer.code;
+                        const isUnlocked = totalItems >= offer.minQty;
+                        const needCount = offer.minQty - totalItems;
+
+                        return (
+                          <div
+                            key={offer.code}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '8px',
+                              padding: '8px 10px',
+                              background: isApplied ? '#FFF4DD' : '#FAF7F2',
+                              border: isApplied ? '1.5px solid #2D114D' : '1px dashed #C7BDB0',
+                            }}
+                          >
+                            <div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span
+                                  style={{
+                                    background: '#2D114D',
+                                    color: '#FFA107',
+                                    fontSize: '0.65rem',
+                                    fontWeight: 900,
+                                    padding: '2px 6px',
+                                  }}
+                                >
+                                  {offer.code}
+                                </span>
+                                <span style={{ fontWeight: 800, fontSize: '0.78rem', color: '#171717' }}>
+                                  {offer.title}
+                                </span>
+                              </div>
+                              <div style={{ fontSize: '0.7rem', color: '#5A493A', fontWeight: 600, marginTop: '2px' }}>
+                                {offer.desc}
+                              </div>
+                            </div>
+
+                            {isApplied ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  removeOfferCode();
+                                  setOfferFeedback(null);
+                                }}
+                                style={{
+                                  background: '#059669',
+                                  color: '#FFFFFF',
+                                  border: '1.5px solid #171717',
+                                  padding: '4px 8px',
+                                  fontWeight: 800,
+                                  fontSize: '0.67rem',
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '3px',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                <Check size={11} strokeWidth={3} /> APPLIED
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleApplyCode(offer.code)}
+                                style={{
+                                  background: isUnlocked ? '#FF0055' : '#EFECE6',
+                                  color: isUnlocked ? '#FFFFFF' : '#4A3A2C',
+                                  border: '1.5px solid #171717',
+                                  padding: '4px 9px',
+                                  fontWeight: 800,
+                                  fontSize: '0.67rem',
+                                  cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {isUnlocked ? 'APPLY' : `+${needCount} BOX`}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* 4. Flavor Suggestions ("Complete Your Ritual") */}
-              <div>
+              {/* 3. Flavor Suggestions ("Complete Your Ritual") */}
+              <div style={{ paddingTop: '2px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-                  <Sparkles size={15} color="#FF6A00" strokeWidth={2.5} />
-                  <span style={{ fontWeight: 900, fontSize: '0.82rem', color: '#171717', letterSpacing: '0.03em' }}>
-                    {missingFlavors.length > 0 ? 'SUGGESTED PAIRINGS • BUILD YOUR COMBO' : 'TOP UP YOUR DAILY STASH'}
+                  <Sparkles size={14} color="#FF6A00" strokeWidth={2.5} />
+                  <span style={{ fontWeight: 800, fontSize: '0.76rem', color: '#4A3A2C', letterSpacing: '0.04em' }}>
+                    {missingFlavors.length > 0 ? 'PAIR WITH ANOTHER FLAVOUR' : 'ADD ANOTHER BOX'}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {suggestedProducts.map((sug) => (
                     <div
                       key={sug.id}
@@ -1089,42 +1097,37 @@ export default function CartDrawer() {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '10px',
-                        padding: '9px 10px',
+                        padding: '8px 10px',
                         background: '#FFFFFF',
-                        border: '2.5px solid #171717',
-                        boxShadow: '3px 3px 0px #171717',
+                        border: '1.5px solid #DFD7CA',
                       }}
                     >
                       <img
                         src={sug.image}
                         alt={sug.name}
-                        style={{ width: '48px', height: '48px', objectFit: 'cover', border: '2px solid #171717', flexShrink: 0 }}
+                        style={{ width: '42px', height: '42px', objectFit: 'cover', border: '1px solid #171717', flexShrink: 0 }}
                       />
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 900, fontSize: '0.85rem', color: '#171717' }}>
+                        <div style={{ fontWeight: 800, fontSize: '0.82rem', color: '#171717' }}>
                           {sug.shortTitle}
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: '#4A3A2C', fontWeight: 600 }}>
-                          {sug.benefitTag}
-                        </div>
-                        <div style={{ fontSize: '0.78rem', fontWeight: 900, color: '#2D114D', marginTop: '2px' }}>
-                          ₹{hasSubscription ? getSubscribedUnitPrice(sug.price) : sug.price}{' '}
-                          {hasSubscription && (
-                            <span style={{ fontSize: '0.68rem', color: '#059669' }}>(Monthly 15% OFF)</span>
-                          )}
+                        <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#2D114D' }}>
+                          ₹{SUBSCRIPTIONS_ENABLED && hasSubscription ? getSubscribedUnitPrice(sug.price) : sug.price}
+                          <span style={{ fontSize: '0.68rem', color: '#6B5B4E', fontWeight: 600 }}>
+                            {' · '}{sug.benefitTag}
+                          </span>
                         </div>
                       </div>
                       <button
                         type="button"
-                        onClick={() => addToCart({ ...sug, isSubscription: hasSubscription }, 1)}
+                        onClick={() => addToCart({ ...sug, isSubscription: SUBSCRIPTIONS_ENABLED && hasSubscription }, 1)}
                         style={{
-                          background: sug.accentColor,
-                          color: sug.id === 'plain' ? '#171717' : '#FFFFFF',
-                          border: '2.5px solid #171717',
-                          boxShadow: '2px 2px 0px #171717',
-                          padding: '6px 10px',
-                          fontWeight: 900,
-                          fontSize: '0.74rem',
+                          background: '#FAF7F2',
+                          color: '#171717',
+                          border: '1.5px solid #171717',
+                          padding: '5px 10px',
+                          fontWeight: 800,
+                          fontSize: '0.72rem',
                           cursor: 'pointer',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -1132,7 +1135,7 @@ export default function CartDrawer() {
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        <Plus size={13} strokeWidth={3} /> ADD
+                        <Plus size={12} strokeWidth={3} /> ADD
                       </button>
                     </div>
                   ))}
@@ -1146,71 +1149,76 @@ export default function CartDrawer() {
         {!orderPlaced && cart.length > 0 && !checkoutStep && (
           <div
             style={{
-              padding: '14px 20px 18px',
-              borderTop: '4px solid #171717',
+              padding: '12px 18px 14px',
+              borderTop: '3px solid #171717',
               background: '#FFFFFF',
             }}
           >
-            {totalSavings > 0 && (
+            {totalSavings > 0 ? (
+              <div style={{ marginBottom: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 600, color: '#6B5B4E', marginBottom: '3px' }}>
+                  <span>MRP ({totalItems} box{totalItems > 1 ? 'es' : ''})</span>
+                  <span>₹{mrpSubtotal}</span>
+                </div>
+                {subscriptionDiscount > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 700, color: '#059669', marginBottom: '3px' }}>
+                    <span>Subscribe 15% OFF</span>
+                    <span>-₹{subscriptionDiscount}</span>
+                  </div>
+                )}
+                {offerDiscount > 0 && activeOffer && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 700, color: '#FF0055', marginBottom: '3px' }}>
+                    <span>Offer ({activeOffer.code})</span>
+                    <span>-₹{offerDiscount}</span>
+                  </div>
+                )}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    fontSize: '1.12rem',
+                    fontWeight: 900,
+                    color: '#2D114D',
+                    borderTop: '1.5px dashed #D6D0C4',
+                    paddingTop: '6px',
+                    marginTop: '4px',
+                  }}
+                >
+                  <span>
+                    Total{' '}
+                    <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#059669' }}>
+                      (Saving ₹{totalSavings} · Free Shipping)
+                    </span>
+                  </span>
+                  <span>
+                    ₹{finalTotal}
+                    {hasSubscription && <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#4A3A2C' }}>/mo</span>}
+                  </span>
+                </div>
+              </div>
+            ) : (
               <div
                 style={{
-                  background: '#ECFDF5',
-                  border: '2px solid #059669',
-                  color: '#065F46',
-                  fontSize: '0.78rem',
-                  fontWeight: 900,
-                  padding: '6px 10px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'baseline',
                   marginBottom: '10px',
-                  textAlign: 'center',
                 }}
               >
-                🎉 YOU ARE SAVING ₹{totalSavings} ON THIS ORDER!
+                <div>
+                  <span style={{ fontSize: '1.08rem', fontWeight: 900, color: '#2D114D' }}>
+                    Total
+                  </span>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#059669', marginLeft: '8px' }}>
+                    FREE Express Shipping
+                  </span>
+                </div>
+                <span style={{ fontSize: '1.16rem', fontWeight: 900, color: '#2D114D' }}>
+                  ₹{finalTotal}
+                </span>
               </div>
             )}
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', fontSize: '0.86rem', fontWeight: 700, color: '#4A3A2C' }}>
-              <span>MRP Total ({totalItems} box{totalItems > 1 ? 'es' : ''})</span>
-              <span style={{ color: '#171717' }}>₹{mrpSubtotal}</span>
-            </div>
-
-            {subscriptionDiscount > 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', fontSize: '0.86rem', fontWeight: 800, color: '#059669' }}>
-                <span>Monthly Subscribe Savings (15%)</span>
-                <span>-₹{subscriptionDiscount}</span>
-              </div>
-            )}
-
-            {offerDiscount > 0 && activeOffer && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', fontSize: '0.86rem', fontWeight: 800, color: '#FF0055' }}>
-                <span>Offer Applied ({activeOffer.code})</span>
-                <span>-₹{offerDiscount}</span>
-              </div>
-            )}
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.86rem', fontWeight: 700, color: '#4A3A2C' }}>
-              <span>Express Shipping</span>
-              <span style={{ color: '#059669', fontWeight: 900 }}>FREE</span>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                marginBottom: '12px',
-                fontSize: '1.2rem',
-                fontWeight: 900,
-                color: '#2D114D',
-                borderTop: '3px dashed #171717',
-                paddingTop: '8px',
-              }}
-            >
-              <span>Total Payable</span>
-              <span>
-                ₹{finalTotal}
-                {hasSubscription && <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#4A3A2C' }}> /mo plan</span>}
-              </span>
-            </div>
 
             {!hasSubscription && (
               <div style={{ marginBottom: '10px' }}>
@@ -1222,14 +1230,14 @@ export default function CartDrawer() {
                       justifyContent: 'space-between',
                       gap: '8px',
                       background: '#ECFDF5',
-                      border: '2px solid #059669',
+                      border: '1.5px solid #059669',
                       padding: '6px 10px',
-                      fontSize: '0.75rem',
-                      fontWeight: 800,
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
                       color: '#065F46',
                     }}
                   >
-                    <span>⚡ 1-Click OTP + Saved Addresses for +91 {savedPhoneDigits}</span>
+                    <span>⚡ 1-Click OTP prefill for +91 {savedPhoneDigits}</span>
                     <button
                       type="button"
                       onClick={() => setEditingQuickPhone(true)}
@@ -1237,7 +1245,7 @@ export default function CartDrawer() {
                         background: 'none',
                         border: 'none',
                         color: '#2D114D',
-                        fontWeight: 900,
+                        fontWeight: 800,
                         fontSize: '0.72rem',
                         cursor: 'pointer',
                         textDecoration: 'underline',
@@ -1247,57 +1255,44 @@ export default function CartDrawer() {
                     </button>
                   </div>
                 ) : (
-                  <div>
-                    <label
+                  <div style={{ display: 'flex', border: '2px solid #171717', background: '#FAF7F2' }}>
+                    <span
                       style={{
-                        display: 'block',
-                        fontSize: '0.72rem',
+                        padding: '8px 10px',
+                        background: '#FFF4DD',
+                        borderRight: '2px solid #171717',
                         fontWeight: 900,
-                        color: '#171717',
-                        marginBottom: '4px',
-                        letterSpacing: '0.02em',
+                        fontSize: '0.82rem',
+                        color: '#2D114D',
                       }}
                     >
-                      MOBILE FOR 1-CLICK CHECKOUT &amp; ADDRESS PREFILL *
-                    </label>
-                    <div style={{ display: 'flex', border: '2.5px solid #171717', background: '#FAF7F2' }}>
-                      <span
-                        style={{
-                          padding: '8px 10px',
-                          background: '#FFF4DD',
-                          borderRight: '2.5px solid #171717',
-                          fontWeight: 900,
-                          fontSize: '0.84rem',
-                          color: '#2D114D',
-                        }}
-                      >
-                        +91
-                      </span>
-                      <input
-                        type="tel"
-                        inputMode="numeric"
-                        maxLength={10}
-                        placeholder="10-digit WhatsApp / Mobile No."
-                        value={formData.phone}
-                        onChange={(e) => {
-                          setCheckoutError('');
-                          setFormData((prev) => ({
-                            ...prev,
-                            phone: e.target.value.replace(/\D/g, '').slice(0, 10),
-                          }));
-                        }}
-                        style={{
-                          flex: 1,
-                          padding: '8px 10px',
-                          border: 'none',
-                          outline: 'none',
-                          background: 'transparent',
-                          fontSize: '0.9rem',
-                          fontWeight: 800,
-                          color: '#171717',
-                        }}
-                      />
-                    </div>
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      aria-label="Mobile number for 1-click checkout"
+                      placeholder="Mobile No. for 1-Click Checkout *"
+                      value={formData.phone}
+                      onChange={(e) => {
+                        setCheckoutError('');
+                        setFormData((prev) => ({
+                          ...prev,
+                          phone: e.target.value.replace(/\D/g, '').slice(0, 10),
+                        }));
+                      }}
+                      style={{
+                        flex: 1,
+                        padding: '8px 10px',
+                        border: 'none',
+                        outline: 'none',
+                        background: 'transparent',
+                        fontSize: '0.86rem',
+                        fontWeight: 700,
+                        color: '#171717',
+                      }}
+                    />
                   </div>
                 )}
               </div>
@@ -1307,12 +1302,12 @@ export default function CartDrawer() {
               <div
                 style={{
                   background: '#FEE2E2',
-                  border: '2px solid #171717',
+                  border: '1.5px solid #171717',
                   color: '#991B1B',
-                  padding: '8px 10px',
-                  fontSize: '0.76rem',
+                  padding: '7px 10px',
+                  fontSize: '0.74rem',
                   fontWeight: 800,
-                  marginBottom: '10px',
+                  marginBottom: '8px',
                 }}
               >
                 {checkoutError}
@@ -1333,8 +1328,9 @@ export default function CartDrawer() {
               className="btn btn-primary"
               style={{
                 width: '100%',
-                fontSize: '1rem',
+                fontSize: '0.96rem',
                 fontWeight: 900,
+                padding: '12px 16px',
                 opacity: checkoutLoading ? 0.75 : 1,
                 cursor: checkoutLoading ? 'wait' : 'pointer',
               }}
@@ -1351,18 +1347,18 @@ export default function CartDrawer() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '6px',
-                marginTop: '8px',
-                fontSize: '0.74rem',
-                fontWeight: 700,
-                color: '#4A3A2C',
+                gap: '5px',
+                marginTop: '7px',
+                fontSize: '0.71rem',
+                fontWeight: 600,
+                color: '#6B5B4E',
               }}
             >
-              <ShieldCheck size={14} color="#2D114D" />
+              <ShieldCheck size={13} color="#2D114D" />
               <span>
                 {hasSubscription
-                  ? 'Cashfree Secure UPI, Cards & AutoPay • Cancel Anytime'
-                  : 'Cashfree 1-Click Checkout • UPI, Cards & COD'}
+                  ? 'Cashfree UPI, Cards & AutoPay · Cancel anytime'
+                  : 'Cashfree 1-Click Checkout · UPI, Cards & COD'}
               </span>
             </div>
           </div>
