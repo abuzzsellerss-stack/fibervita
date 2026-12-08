@@ -77,6 +77,53 @@ export function buildPageMetadata({
 }
 
 /**
+ * Build Schema.org MerchantReturnPolicy matching the 30-day money-back guarantee.
+ */
+function buildMerchantReturnPolicy() {
+  return {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: 'IN',
+    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+    merchantReturnDays: 30,
+    returnMethod: 'https://schema.org/ReturnByMail',
+    returnFees: 'https://schema.org/FreeReturn',
+  };
+}
+
+/**
+ * Build Schema.org OfferShippingDetails matching free Pan-India delivery (24h dispatch, 2-7d transit).
+ */
+function buildShippingDetails() {
+  return {
+    '@type': 'OfferShippingDetails',
+    shippingRate: {
+      '@type': 'MonetaryAmount',
+      value: 0,
+      currency: 'INR',
+    },
+    shippingDestination: {
+      '@type': 'DefinedRegion',
+      addressCountry: 'IN',
+    },
+    deliveryTime: {
+      '@type': 'ShippingDeliveryTime',
+      handlingTime: {
+        '@type': 'QuantitativeValue',
+        minValue: 0,
+        maxValue: 1,
+        unitCode: 'DAY',
+      },
+      transitTime: {
+        '@type': 'QuantitativeValue',
+        minValue: 2,
+        maxValue: 7,
+        unitCode: 'DAY',
+      },
+    },
+  };
+}
+
+/**
  * Build Organization, WebSite, and ItemList JSON-LD for the homepage.
  */
 export function buildHomeJsonLd() {
@@ -90,6 +137,7 @@ export function buildHomeJsonLd() {
         legalName: LEGAL_ENTITY,
         url: SITE_URL,
         logo: toAbsoluteUrl('/fibervita_logo_deep_purple.png'),
+        hasMerchantReturnPolicy: buildMerchantReturnPolicy(),
       },
       {
         '@type': 'WebSite',
@@ -151,6 +199,8 @@ export function buildProductJsonLd(product) {
       price: product.price,
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
+      hasMerchantReturnPolicy: buildMerchantReturnPolicy(),
+      shippingDetails: buildShippingDetails(),
       seller: {
         '@type': 'Organization',
         name: LEGAL_ENTITY,
