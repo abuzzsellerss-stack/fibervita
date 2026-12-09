@@ -3,8 +3,10 @@ import { requireAdmin } from '../../../../lib/auth';
 
 const ALLOWED_STATUSES = [
   'Confirmed • Packing in Ahmedabad',
+  'Confirmed (COD) • Packing in Ahmedabad',
   'Dispatched',
   'In Transit',
+  'Out for Delivery',
   'Delivered',
   'Cancelled',
 ];

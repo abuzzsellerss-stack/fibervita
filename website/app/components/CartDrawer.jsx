@@ -10,6 +10,7 @@ import {
   getSubscribedUnitPrice,
 } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import PincodeChecker from './PincodeChecker';
 
 export default function CartDrawer() {
   const {
@@ -1218,6 +1219,10 @@ export default function CartDrawer() {
                   ₹{finalTotal}
                 </span>
               </div>
+            )}
+
+            {!hasSubscription && (
+              <PincodeChecker qty={totalItems} compact />
             )}
 
             {!hasSubscription && (

@@ -12,6 +12,7 @@ import {
   confirmCompletedOrder,
   extractCashfreeShipping,
   syncCashfreeSubscriptionStatus,
+  syncOrderToShiprocketIfReady,
 } from '../../../../lib/checkoutFulfillment';
 
 export async function POST(request) {
@@ -76,6 +77,7 @@ export async function POST(request) {
         isCod,
         cashfreeShipping,
       });
+      await syncOrderToShiprocketIfReady(orderId);
       const savedShipping = JSON.parse(updated?.shipping_json || '{}');
 
       return NextResponse.json({

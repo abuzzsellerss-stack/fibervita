@@ -757,25 +757,52 @@ export default function LoginPage() {
                         </span>
                       </div>
 
-                      {ord.trackingNote && (
+                      {(ord.shiprocketAwb || ord.trackingNote) && (
                         <div
                           style={{
                             background: '#FFF4DD',
                             border: '2px solid #171717',
-                            padding: '6px 10px',
-                            fontSize: '0.8rem',
-                            fontWeight: 800,
+                            padding: '10px 12px',
+                            fontSize: '0.82rem',
+                            fontWeight: 700,
                             color: '#2D114D',
                             marginBottom: '12px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '6px',
                           }}
                         >
-                          📦 Dispatch Note: {ord.trackingNote}
-                        </div>
-                      )}
-
-                      {ord.trackingNote && (
-                        <div style={{ background: '#FFF4DD', border: '2px solid #171717', padding: '6px 10px', fontSize: '0.8rem', fontWeight: 800, color: '#2D114D', marginBottom: '12px' }}>
-                          📦 Tracking Update: {ord.trackingNote}
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                            <span>
+                              📦{' '}
+                              {ord.shiprocketAwb
+                                ? `${ord.shiprocketCourier || 'Shiprocket'} • AWB ${ord.shiprocketAwb}`
+                                : `Dispatch Update: ${ord.trackingNote}`}
+                            </span>
+                            {ord.shiprocketTrackingUrl && (
+                              <a
+                                href={ord.shiprocketTrackingUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                  background: '#2D114D',
+                                  color: '#FAF7F2',
+                                  padding: '3px 9px',
+                                  fontSize: '0.74rem',
+                                  fontWeight: 900,
+                                  textDecoration: 'none',
+                                }}
+                              >
+                                TRACK SHIPMENT →
+                              </a>
+                            )}
+                          </div>
+                          {Array.isArray(ord.shiprocketScans) && ord.shiprocketScans.length > 0 && (
+                            <div style={{ fontSize: '0.76rem', color: '#4A3A2C', borderTop: '1px dashed #2D114D', paddingTop: '5px' }}>
+                              Latest: <strong>{ord.shiprocketScans[0].activity || ord.shiprocketScans[0].status}</strong>
+                              {ord.shiprocketScans[0].location ? ` (${ord.shiprocketScans[0].location})` : ''}
+                            </div>
+                          )}
                         </div>
                       )}
 

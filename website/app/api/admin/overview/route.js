@@ -14,7 +14,9 @@ export async function GET() {
       .prepare(
         `SELECT o.id, o.user_id, o.guest_name, o.guest_phone, o.items_json, o.mrp_subtotal,
                 o.discount_total, o.final_total, o.payment_method, o.payment_status, o.status, o.tracking_note,
-                o.shipping_json, o.created_at,
+                o.shipping_json, o.shiprocket_order_id, o.shiprocket_shipment_id, o.shiprocket_awb,
+                o.shiprocket_courier, o.shiprocket_label_url, o.shiprocket_tracking_url, o.shiprocket_status,
+                o.shiprocket_scans_json, o.created_at,
                 u.name AS account_name, u.email AS account_email, u.phone AS account_phone
          FROM orders o
          LEFT JOIN users u ON u.id = o.user_id
@@ -38,6 +40,14 @@ export async function GET() {
           status: o.status,
           trackingNote: o.tracking_note || '',
           shippingDetails: shipping,
+          shiprocketOrderId: o.shiprocket_order_id || '',
+          shiprocketShipmentId: o.shiprocket_shipment_id || '',
+          shiprocketAwb: o.shiprocket_awb || '',
+          shiprocketCourier: o.shiprocket_courier || '',
+          shiprocketLabelUrl: o.shiprocket_label_url || '',
+          shiprocketTrackingUrl: o.shiprocket_tracking_url || '',
+          shiprocketStatus: o.shiprocket_status || '',
+          shiprocketScans: JSON.parse(o.shiprocket_scans_json || '[]'),
           createdAt: o.created_at,
         };
       });

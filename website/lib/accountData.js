@@ -22,7 +22,8 @@ export function getAccountSnapshot(userId) {
 
   const orders = db
     .prepare(
-      `SELECT id, items_json, mrp_subtotal, discount_total, final_total, payment_method, payment_status, cashfree_payment_id, status, tracking_note, shipping_json, created_at
+      `SELECT id, items_json, mrp_subtotal, discount_total, final_total, payment_method, payment_status, cashfree_payment_id, status, tracking_note, shipping_json,
+              shiprocket_order_id, shiprocket_shipment_id, shiprocket_awb, shiprocket_courier, shiprocket_tracking_url, shiprocket_status, shiprocket_scans_json, created_at
        FROM orders WHERE user_id = ?
        ORDER BY created_at DESC`
     )
@@ -39,6 +40,13 @@ export function getAccountSnapshot(userId) {
       status: o.status,
       trackingNote: o.tracking_note || '',
       shippingDetails: JSON.parse(o.shipping_json || '{}'),
+      shiprocketOrderId: o.shiprocket_order_id || '',
+      shiprocketShipmentId: o.shiprocket_shipment_id || '',
+      shiprocketAwb: o.shiprocket_awb || '',
+      shiprocketCourier: o.shiprocket_courier || '',
+      shiprocketTrackingUrl: o.shiprocket_tracking_url || '',
+      shiprocketStatus: o.shiprocket_status || '',
+      shiprocketScans: JSON.parse(o.shiprocket_scans_json || '[]'),
       createdAt: o.created_at,
     }));
 

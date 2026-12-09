@@ -5,6 +5,7 @@ import {
   confirmCompletedOrder,
   extractCashfreeShipping,
   syncCashfreeSubscriptionStatus,
+  syncOrderToShiprocketIfReady,
 } from '../../../../lib/checkoutFulfillment';
 
 export async function POST(request) {
@@ -37,6 +38,7 @@ export async function POST(request) {
           isCod,
           cashfreeShipping,
         });
+        await syncOrderToShiprocketIfReady(orderId);
       }
     } else if (
       eventType === 'PAYMENT_FAILED_WEBHOOK' ||

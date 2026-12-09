@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { getDb, listProducts, listPromoOffers } from './db';
 import { getSubscribedUnitPrice } from './catalog';
+import { createShiprocketOrder, isShiprocketConfigured } from './shiprocket';
 
 function addDaysIso(days) {
   const d = new Date();
@@ -273,5 +274,56 @@ export function syncCashfreeSubscriptionStatus(
       confirmPaidOrder(linkedOrder.id, { cashfreePaymentId: paymentId });
     }
   }
+}
+
+/**
+ * Idempotently pushes a confirmed order to Shiprocket as a draft order so Admin
+ * can review and click Assign Courier & Print Label. Never throws to callers.
+ */
+export async function syncOrderToShiprocketIfReady(orderId) {
+  if (!orderId || !isShiprocketConfigured()) return null;
+
+  const db = getDb();
+  const claimed = db
+    .prepare(
+      "UPDATE orders SET shiprocket_order_id = 'SYNCING' WHERE id = ? AND shiprocket_order_id = '' AND payment_status IN ('PAID', 'COD')"
+    )
+    .run(orderId);
+
+  if (!claimed || claimed.changes === 0) {
+    return db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  }
+
+  try {
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return null;
+
+    const sr = await createShiprocketOrder(order);
+    db.prepare(
+      `UPDATE orders
+       SET shiprocket_order_id = ?,
+           shiprocket_shipment_id = ?,
+           shiprocket_awb = CASE WHEN ? != '' THEN ? ELSE shiprocket_awb END,
+           shiprocket_courier = CASE WHEN ? != '' THEN ? ELSE shiprocket_courier END,
+           shiprocket_status = ?
+       WHERE id = ?`
+    ).run(
+      sr.shiprocketOrderId,
+      sr.shipmentId,
+      sr.awbCode,
+      sr.awbCode,
+      sr.courierName,
+      sr.courierName,
+      sr.status || 'NEW',
+      orderId
+    );
+  } catch (err) {
+    console.warn(`Shiprocket auto-sync skipped/deferred for ${orderId}:`, err?.message || err);
+    db.prepare("UPDATE orders SET shiprocket_order_id = '' WHERE id = ? AND shiprocket_order_id = 'SYNCING'").run(
+      orderId
+    );
+  }
+
+  return db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
 }
 

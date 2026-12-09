@@ -25,12 +25,15 @@ import {
   ExternalLink,
   LogOut,
   X,
+  Truck,
 } from 'lucide-react';
 
 const ORDER_STATUSES = [
   'Confirmed • Packing in Ahmedabad',
+  'Confirmed (COD) • Packing in Ahmedabad',
   'Dispatched',
   'In Transit',
+  'Out for Delivery',
   'Delivered',
   'Cancelled',
 ];
@@ -58,6 +61,7 @@ export default function AdminPage() {
   const { refreshStorefrontConfig } = useCart();
 
   const [loading, setLoading] = useState(true);
+  const [shippingBusyId, setShippingBusyId] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [toast, setToast] = useState(null);
   const [data, setData] = useState({
@@ -168,6 +172,40 @@ export default function AdminPage() {
     }
     showToast(`Order #${orderId} updated.`);
     await loadOverview();
+  };
+
+  const handleShiprocketAction = async (orderId, action) => {
+    setShippingBusyId(`${orderId}:${action}`);
+    try {
+      const res = await fetch('/api/admin/shipping', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId, action }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || 'Shiprocket action failed', false);
+        return;
+      }
+      const sr = json.shipping || {};
+      if (action === 'assign_awb' && sr.shiprocketLabelUrl) {
+        window.open(sr.shiprocketLabelUrl, '_blank', 'noopener,noreferrer');
+      }
+      const msg =
+        action === 'create_order'
+          ? `Order #${orderId} pushed to Shiprocket (${sr.shiprocketOrderId}).`
+          : action === 'assign_awb'
+            ? `AWB ${sr.shiprocketAwb} assigned via ${sr.shiprocketCourier}.`
+            : action === 'generate_label'
+              ? `Shipping label ready for #${orderId}.`
+              : `Tracking synced for #${orderId}.`;
+      showToast(msg);
+      await loadOverview();
+    } catch {
+      showToast('Network error contacting Shiprocket API.', false);
+    } finally {
+      setShippingBusyId('');
+    }
   };
 
   const handleSubAction = async (subId, action, productId) => {
@@ -712,6 +750,114 @@ export default function AdminPage() {
                             >
                               SAVE STATUS
                             </button>
+                          </div>
+
+                          {/* Shiprocket Fulfillment Bar */}
+                          <div
+                            style={{
+                              marginTop: '10px',
+                              padding: '10px 12px',
+                              background: '#FAF7F2',
+                              border: '2px solid #2D114D',
+                              display: 'flex',
+                              flexWrap: 'wrap',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '10px',
+                            }}
+                          >
+                            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2D114D' }}>
+                              <Truck size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '6px' }} />
+                              <strong>Shiprocket:</strong>{' '}
+                              {ord.shiprocketAwb ? (
+                                <>
+                                  {ord.shiprocketCourier || 'Assigned'} • AWB{' '}
+                                  <code style={{ background: '#FFF4DD', padding: '1px 5px', border: '1px solid #171717' }}>
+                                    {ord.shiprocketAwb}
+                                  </code>
+                                  {ord.shiprocketStatus ? ` (${ord.shiprocketStatus})` : ''}
+                                </>
+                              ) : ord.shiprocketShipmentId ? (
+                                <>Draft created (Shipment #{ord.shiprocketShipmentId}) — ready for courier</>
+                              ) : (
+                                <>Not pushed to Shiprocket yet</>
+                              )}
+                            </div>
+
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                              {!ord.shiprocketShipmentId && (
+                                <button
+                                  type="button"
+                                  disabled={Boolean(shippingBusyId)}
+                                  onClick={() => handleShiprocketAction(ord.id, 'create_order')}
+                                  className="admin-mini-link"
+                                >
+                                  {shippingBusyId === `${ord.id}:create_order` ? 'PUSHING…' : 'PUSH DRAFT'}
+                                </button>
+                              )}
+
+                              {!ord.shiprocketAwb && (
+                                <button
+                                  type="button"
+                                  disabled={Boolean(shippingBusyId)}
+                                  onClick={() => handleShiprocketAction(ord.id, 'assign_awb')}
+                                  className="btn btn-yellow"
+                                  style={{ padding: '6px 12px', fontSize: '0.76rem' }}
+                                >
+                                  {shippingBusyId === `${ord.id}:assign_awb`
+                                    ? 'ASSIGNING…'
+                                    : 'ASSIGN COURIER & PRINT LABEL'}
+                                </button>
+                              )}
+
+                              {ord.shiprocketAwb && !ord.shiprocketLabelUrl && (
+                                <button
+                                  type="button"
+                                  disabled={Boolean(shippingBusyId)}
+                                  onClick={() => handleShiprocketAction(ord.id, 'generate_label')}
+                                  className="btn btn-yellow"
+                                  style={{ padding: '6px 12px', fontSize: '0.76rem' }}
+                                >
+                                  {shippingBusyId === `${ord.id}:generate_label` ? 'GENERATING…' : 'GENERATE LABEL'}
+                                </button>
+                              )}
+
+                              {ord.shiprocketLabelUrl && (
+                                <a
+                                  href={ord.shiprocketLabelUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-yellow"
+                                  style={{ padding: '6px 12px', fontSize: '0.76rem', textDecoration: 'none' }}
+                                >
+                                  PRINT LABEL (PDF)
+                                </a>
+                              )}
+
+                              {ord.shiprocketAwb && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={Boolean(shippingBusyId)}
+                                    onClick={() => handleShiprocketAction(ord.id, 'refresh_tracking')}
+                                    className="admin-mini-link"
+                                  >
+                                    {shippingBusyId === `${ord.id}:refresh_tracking` ? 'SYNCING…' : 'REFRESH TRACKING'}
+                                  </button>
+                                  {ord.shiprocketTrackingUrl && (
+                                    <a
+                                      href={ord.shiprocketTrackingUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="admin-mini-link"
+                                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'none' }}
+                                    >
+                                      TRACK <ExternalLink size={12} />
+                                    </a>
+                                  )}
+                                </>
+                              )}
+                            </div>
                           </div>
                         </div>
                       );

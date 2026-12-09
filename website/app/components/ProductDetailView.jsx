@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import ProductHeader from './ProductHeader';
 import ProductGallery from './ProductGallery';
+import PincodeChecker from './PincodeChecker';
 import { SUBSCRIPTIONS_ENABLED, useCart } from '../context/CartContext';
 
 export default function ProductDetailView({ product }) {
@@ -536,6 +537,8 @@ export default function ProductDetailView({ product }) {
                   <Clock size={15} /> Dispatches in 24 Hrs
                 </span>
               </div>
+
+              <PincodeChecker qty={quantity} />
 
               {/* Switch Flavor */}
               <div style={{ paddingTop: '14px', borderTop: '3px solid #171717' }}>
