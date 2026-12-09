@@ -1,0 +1,180 @@
+import { CATALOG_PRODUCTS } from './catalog';
+import { BRAND_NAME, SITE_URL, toAbsoluteUrl } from './seo';
+
+export const META_PIXEL_ID = String(process.env.NEXT_PUBLIC_META_PIXEL_ID || '')
+  .replace(/\D/g, '')
+  .trim();
+
+const META_GOOGLE_CATEGORY =
+  'Health & Beauty > Health Care > Fitness & Nutrition > Vitamins & Supplements';
+
+const META_PRODUCT_EXTRAS = {
+  orange: {
+    sku: 'FV-ORANGE',
+    title: 'FIBERVITA Zesty Orange — 30 Prebiotic Psyllium Husk Sachets',
+    description:
+      'Daily plant-based prebiotic psyllium husk fibre sachets in tangy Sun Orange flavour (30 x 4.5g, 135g net). Zero added sugar, dissolves smoothly without lumps, helps curb afternoon cravings and supports daily digestive regularity.',
+    flavor: 'Zesty Orange',
+    gtin: '8906216170051',
+    gallery: [
+      '/products/orange/Image 1.jpg',
+      '/products/orange/Image 2.jpg',
+      '/products/orange/Image 3.jpg',
+      '/products/orange/Image 4.jpg',
+      '/products/orange/Image 5.jpg',
+      '/products/orange/Image 6.jpg',
+    ],
+  },
+  strawberry: {
+    sku: 'FV-STRAWBERRY',
+    title: 'FIBERVITA Sweet Strawberry — 30 Prebiotic Psyllium Husk Sachets',
+    description:
+      'Delicious Sweet Strawberry prebiotic psyllium husk dietary fibre sachets (30 x 4.5g, 135g net). 0g sugar, feeds healthy gut bacteria, helps ease evening bloating and satisfies sweet cravings naturally (~12 Kcal per sachet).',
+    flavor: 'Sweet Strawberry',
+    gtin: '8906216170044',
+    gallery: [
+      '/products/strawberry/Image 1.jpg',
+      '/products/strawberry/Image 2.jpg',
+      '/products/strawberry/Image 3.jpg',
+      '/products/strawberry/Image 4.jpg',
+      '/products/strawberry/Image 5.jpg',
+      '/products/strawberry/Image 6.jpg',
+      '/products/strawberry/Image 7.jpg',
+    ],
+  },
+  plain: {
+    sku: 'FV-PLAIN',
+    title: 'FIBERVITA Plain 100% Natural — 30 Pure Psyllium Husk Sachets',
+    description:
+      '100% pure single-ingredient Plantago Ovata psyllium husk powder (30 x 5.5g, 165g net). Unflavoured with zero additives or sweeteners — blends seamlessly into water, smoothies, buttermilk, oats, roti dough, and keto/gluten-free baking.',
+    flavor: 'Plain Unflavoured',
+    gtin: '8906216170075',
+    gallery: [
+      '/products/plain/Image 1.jpg',
+      '/products/plain/Image 2.jpg',
+      '/products/plain/Image 3.jpg',
+      '/products/plain/Image 4.jpg',
+      '/products/plain/Image 5.jpg',
+      '/products/plain/Image 6.jpg',
+    ],
+  },
+};
+
+/**
+ * Resolve consistent product SKU matching Shiprocket, Schema.org JSON-LD, and Meta Catalog IDs.
+ */
+export function getMetaSku(idOrSlug = '') {
+  const key = String(idOrSlug || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^fv-/, '');
+  if (!key) return 'FV-ITEM';
+  return META_PRODUCT_EXTRAS[key]?.sku || `FV-${key.toUpperCase()}`;
+}
+
+/**
+ * Merge live database product records with static catalog metadata for Meta Commerce Manager feeds.
+ */
+export function buildMetaCatalogItems(dbProducts = []) {
+  const dbMap = new Map(
+    (Array.isArray(dbProducts) ? dbProducts : []).map((row) => [String(row.slug || row.id).toLowerCase(), row])
+  );
+
+  return CATALOG_PRODUCTS.map((base) => {
+    const key = String(base.slug || base.id).toLowerCase();
+    const live = dbMap.get(key);
+    const extras = META_PRODUCT_EXTRAS[key] || {};
+    const price = Number(live?.price ?? base.price ?? 820);
+    const stock = Number(live?.stock ?? 100);
+    const isActive = live ? Boolean(live.isActive) : true;
+    const isInStock = isActive && stock > 0;
+    const rawGallery = extras.gallery?.length ? extras.gallery : [live?.image || base.image];
+    const imageUrls = rawGallery.map(toAbsoluteUrl);
+
+    return {
+      id: extras.sku || getMetaSku(key),
+      itemGroupId: 'FIBERVITA-PSYLLIUM',
+      slug: key,
+      title: extras.title || live?.name || base.name,
+      description: extras.description || live?.benefitTag || base.benefitTag,
+      availability: isInStock ? 'in stock' : 'out of stock',
+      condition: 'new',
+      priceNumber: price,
+      priceFormatted: `${price.toFixed(2)} INR`,
+      link: `${SITE_URL}/${key}`,
+      imageLink: imageUrls[0],
+      additionalImageLinks: imageUrls.slice(1),
+      brand: BRAND_NAME,
+      gtin: extras.gtin || '',
+      mpn: extras.sku || getMetaSku(key),
+      googleProductCategory: META_GOOGLE_CATEGORY,
+      productType: 'Digestive Health > Prebiotic Psyllium Husk',
+      flavor: extras.flavor || base.shortTitle || key,
+      size: '30 Sachets',
+      shippingWeight: '0.21 kg',
+      inventory: Math.max(0, stock),
+    };
+  });
+}
+
+/**
+ * Safely fire a Meta Pixel standard event when NEXT_PUBLIC_META_PIXEL_ID is active in the browser.
+ */
+export function trackMetaEvent(eventName, params = {}, eventId = '') {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  try {
+    if (eventId) {
+      window.fbq('track', eventName, params, { eventID: String(eventId) });
+    } else {
+      window.fbq('track', eventName, params);
+    }
+  } catch (err) {
+    console.warn('Meta Pixel event skipped:', err);
+  }
+}
+
+/**
+ * Fire a deduplicated Meta Pixel Purchase event once per confirmed order/subscription ID.
+ */
+export function trackMetaPurchase({ orderId, total, items = [] }) {
+  const safeId = String(orderId || '').trim();
+  const numericValue = Number(total || 0);
+  if (!safeId || !Number.isFinite(numericValue) || numericValue <= 0) return;
+
+  const dedupeKey = `fv_meta_purchase_${safeId}`;
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage?.getItem(dedupeKey)) {
+      return;
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+
+  const normalizedItems = Array.isArray(items) ? items : [];
+  const contents = normalizedItems.map((item) => ({
+    id: getMetaSku(item.slug || item.id),
+    quantity: Math.max(1, Number(item.quantity) || 1),
+    item_price: Number(item.unitPaid || item.price || 820),
+  }));
+
+  trackMetaEvent(
+    'Purchase',
+    {
+      currency: 'INR',
+      value: numericValue,
+      content_type: 'product',
+      content_ids: contents.length ? contents.map((c) => c.id) : ['FV-ORANGE', 'FV-STRAWBERRY', 'FV-PLAIN'],
+      ...(contents.length ? { contents } : {}),
+      num_items: contents.reduce((sum, c) => sum + c.quantity, 0) || 1,
+    },
+    safeId
+  );
+
+  try {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage?.setItem(dedupeKey, '1');
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}

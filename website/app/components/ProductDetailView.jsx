@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -22,6 +22,7 @@ import ProductHeader from './ProductHeader';
 import ProductGallery from './ProductGallery';
 import PincodeChecker from './PincodeChecker';
 import { SUBSCRIPTIONS_ENABLED, useCart } from '../context/CartContext';
+import { getMetaSku, trackMetaEvent } from '../../lib/meta';
 
 export default function ProductDetailView({ product }) {
   const { addToCart } = useCart();
@@ -29,6 +30,16 @@ export default function ProductDetailView({ product }) {
   const [purchasePlan, setPurchasePlan] = useState(SUBSCRIPTIONS_ENABLED ? 'monthly' : 'one-time'); // 'monthly' | 'one-time'
   const [lifeTab, setLifeTab] = useState('day'); // 'day' | 'journey'
   const [openFaq, setOpenFaq] = useState(0);
+
+  useEffect(() => {
+    trackMetaEvent('ViewContent', {
+      content_type: 'product',
+      content_ids: [getMetaSku(product.slug)],
+      content_name: product.name,
+      currency: 'INR',
+      value: Number(product.price || 820),
+    });
+  }, [product.slug, product.name, product.price]);
 
   const unitPrice =
     SUBSCRIPTIONS_ENABLED && purchasePlan === 'monthly'

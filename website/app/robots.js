@@ -5,7 +5,7 @@ export default function robots() {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/orange', '/strawberry', '/plain'],
+        allow: ['/', '/orange', '/strawberry', '/plain', '/api/meta-catalog'],
         disallow: ['/api/', '/admin', '/login', '/checkout/', '/coming-soon'],
       },
     ],

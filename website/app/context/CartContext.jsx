@@ -7,6 +7,7 @@ import {
   SUBSCRIPTION_DISCOUNT_RATE,
   getSubscribedUnitPrice,
 } from '../../lib/catalog';
+import { getMetaSku, trackMetaEvent } from '../../lib/meta';
 
 export const SUBSCRIPTIONS_ENABLED = false;
 
@@ -92,6 +93,21 @@ export function CartProvider({ children }) {
   }, [cart, appliedOfferCode, isHydrated]);
 
   const addToCart = (product, quantity = 1) => {
+    const qtyAdded = Math.max(1, Math.min(10, Number(quantity) || 1));
+    const unitPrice =
+      SUBSCRIPTIONS_ENABLED && product.isSubscription
+        ? getSubscribedUnitPrice(Number(product.price || 820))
+        : Number(product.price || 820);
+    const metaSku = getMetaSku(product.slug || product.id);
+    trackMetaEvent('AddToCart', {
+      content_type: 'product',
+      content_ids: [metaSku],
+      content_name: product.name,
+      contents: [{ id: metaSku, quantity: qtyAdded, item_price: unitPrice }],
+      currency: 'INR',
+      value: unitPrice * qtyAdded,
+    });
+
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex((item) => item.id === product.id);
       if (existingIndex > -1) {

@@ -11,6 +11,7 @@ import {
 } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import PincodeChecker from './PincodeChecker';
+import { getMetaSku, trackMetaEvent, trackMetaPurchase } from '../../lib/meta';
 
 export default function CartDrawer() {
   const {
@@ -118,6 +119,20 @@ export default function CartDrawer() {
         mode: data.cashfreeMode === 'sandbox' ? 'sandbox' : 'production',
       });
 
+      const checkoutContents = cart.map((item) => ({
+        id: getMetaSku(item.slug || item.id),
+        quantity: Math.max(1, Number(item.quantity) || 1),
+        item_price: Number(item.price || 820),
+      }));
+      trackMetaEvent('InitiateCheckout', {
+        content_type: 'product',
+        content_ids: checkoutContents.map((c) => c.id),
+        contents: checkoutContents,
+        num_items: checkoutContents.reduce((sum, c) => sum + c.quantity, 0),
+        currency: 'INR',
+        value: Number(finalTotal || 0),
+      });
+
       if (data.mode === 'subscription') {
         const subResult = await cashfree.subscriptionsCheckout({
           subsSessionId: data.subscriptionSessionId,
@@ -154,6 +169,11 @@ export default function CartDrawer() {
       }
 
       await refreshSession();
+      trackMetaPurchase({
+        orderId: data.orderId,
+        total: verifyJson.finalTotal || finalTotal,
+        items: verifyJson.items?.length ? verifyJson.items : cart,
+      });
       setPlacedSummary({
         total: verifyJson.finalTotal || finalTotal,
         savings: totalSavings,

@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import ProductHeader from '../../components/ProductHeader';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { trackMetaPurchase } from '../../../lib/meta';
 import { Check, AlertTriangle, RefreshCw } from 'lucide-react';
 
 function CheckoutReturnInner() {
@@ -62,6 +63,11 @@ function CheckoutReturnInner() {
         }
 
         if (data.verified) {
+          trackMetaPurchase({
+            orderId: data.orderId || data.subscriptionId || orderId || subscriptionId,
+            total: data.finalTotal,
+            items: data.items || [],
+          });
           clearCart();
           await refreshSession();
         }

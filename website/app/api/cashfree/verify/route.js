@@ -40,7 +40,7 @@ export async function POST(request) {
       });
 
       const linkedOrder = db
-        .prepare('SELECT id, final_total, payment_status, status FROM orders WHERE cashfree_order_id = ?')
+        .prepare('SELECT id, final_total, items_json, payment_status, status FROM orders WHERE cashfree_order_id = ?')
         .get(subscriptionId);
 
       return NextResponse.json({
@@ -51,6 +51,7 @@ export async function POST(request) {
         subscriptionStatus: cfStatus,
         orderId: linkedOrder?.id || orderId,
         finalTotal: linkedOrder?.final_total || 0,
+        items: JSON.parse(linkedOrder?.items_json || '[]'),
         orderStatus: linkedOrder?.status || 'Confirmed • Packing in Ahmedabad',
         ...(user ? getAccountSnapshot(user.id) : {}),
       });
@@ -88,6 +89,7 @@ export async function POST(request) {
         orderId,
         orderStatus: isCod ? 'COD' : 'PAID',
         finalTotal: updated?.final_total || Number(cfOrder?.order_amount || 0),
+        items: JSON.parse(updated?.items_json || '[]'),
         fulfillmentStatus:
           updated?.status ||
           (isCod ? 'Confirmed (COD) • Packing in Ahmedabad' : 'Confirmed • Packing in Ahmedabad'),

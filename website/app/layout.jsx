@@ -5,6 +5,7 @@ import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import CartDrawer from './components/CartDrawer';
 import InstallAppBanner from './components/InstallAppBanner';
+import MetaPixel from './components/MetaPixel';
 import { SITE_URL, BRAND_NAME, DEFAULT_OG_IMAGE, toAbsoluteUrl } from '../lib/seo';
 
 const fraunces = Fraunces({
@@ -67,6 +68,13 @@ export const metadata = {
   },
   verification: {
     google: 'YwyYlQnpHkzgh2G4mkAxi9Altur2OdJ1Akh6QL7tmdI',
+    ...(process.env.META_DOMAIN_VERIFICATION
+      ? {
+          other: {
+            'facebook-domain-verification': process.env.META_DOMAIN_VERIFICATION,
+          },
+        }
+      : {}),
   },
   appleWebApp: {
     capable: true,
@@ -94,6 +102,7 @@ export default function RootLayout({ children }) {
             {children}
             <CartDrawer />
             <InstallAppBanner />
+            <MetaPixel />
           </CartProvider>
         </AuthProvider>
       </body>
