@@ -601,10 +601,10 @@ export default function Home() {
           {/* 3-Flavor Discovery Trio Bundle (Maximizes AOV via GUT300 auto-discount) */}
           <div className="trio-bundle-card">
             <img
-              src="/trio_podium.webp"
-              alt="FIBERVITA 3-Flavor Discovery Trio — Zesty Orange, Sweet Strawberry, and Plain 100%"
-              width={1000}
-              height={563}
+              src="/hero/hero_podiums_web.webp"
+              alt="FIBERVITA 3-Flavor Discovery Trio — Sweet Strawberry, Plain 100%, and Zesty Orange"
+              width={1600}
+              height={893}
               loading="lazy"
               decoding="async"
               className="trio-bundle-thumb"

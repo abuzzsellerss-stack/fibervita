@@ -1228,7 +1228,7 @@ a {
   box-shadow: 8px 8px 0px #FFA107;
   padding: 24px 28px;
   display: grid;
-  grid-template-columns: 220px 1fr auto;
+  grid-template-columns: 280px 1fr auto;
   align-items: center;
   gap: 24px;
   color: #171717;
@@ -1236,10 +1236,12 @@ a {
 
 .trio-bundle-thumb {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  object-position: center 65%;
   border: 3px solid #171717;
-  background: #FAF7F2;
+  background: #E8D5BC;
   display: block;
 }
 
