@@ -37,12 +37,12 @@ const plainProduct = {
   marqueeText: '100% SINGLE INGREDIENT • 5500MG PURE PSYLLIUM • ZERO ADDITIVES • INVISIBLE SMOOTHIE & BAKING BOOSTER',
   heroImage: '/products/plain/Image 1.jpg',
   gallery: [
-    '/products/plain/Image 1.jpg',
-    '/products/plain/Image 2.jpg',
-    '/products/plain/Image 3.jpg',
-    '/products/plain/Image 4.jpg',
-    '/products/plain/Image 5.jpg',
-    '/products/plain/Image 6.jpg',
+    '/products/plain/Image 1.webp',
+    '/products/plain/Image 2.webp',
+    '/products/plain/Image 3.webp',
+    '/products/plain/Image 4.webp',
+    '/products/plain/Image 5.webp',
+    '/products/plain/Image 6.webp',
   ],
   galleryCaptions: [
     'Box of 30 Pure Unflavored Sachets',

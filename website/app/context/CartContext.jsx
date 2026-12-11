@@ -6,6 +6,8 @@ import {
   PROMO_OFFERS,
   SUBSCRIPTION_DISCOUNT_RATE,
   getSubscribedUnitPrice,
+  getBestOfferForQty,
+  getNetPackPricing,
 } from '../../lib/catalog';
 import { getMetaSku, trackMetaEvent } from '../../lib/meta';
 
@@ -16,6 +18,8 @@ export {
   PROMO_OFFERS,
   SUBSCRIPTION_DISCOUNT_RATE,
   getSubscribedUnitPrice,
+  getBestOfferForQty,
+  getNetPackPricing,
 };
 
 const CartContext = createContext();
@@ -25,6 +29,7 @@ export function CartProvider({ children }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [appliedOfferCode, setAppliedOfferCode] = useState(null);
+  const [offerOptOut, setOfferOptOut] = useState(false);
   const [catalogProducts, setCatalogProducts] = useState(CATALOG_PRODUCTS);
   const [promoOffers, setPromoOffers] = useState(PROMO_OFFERS);
 
@@ -108,6 +113,7 @@ export function CartProvider({ children }) {
       value: unitPrice * qtyAdded,
     });
 
+    setOfferOptOut(false);
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex((item) => item.id === product.id);
       if (existingIndex > -1) {
@@ -133,6 +139,54 @@ export function CartProvider({ children }) {
           isSubscription: SUBSCRIPTIONS_ENABLED ? Boolean(product.isSubscription) : false,
         },
       ];
+    });
+    setIsCartOpen(true);
+  };
+
+  const addComboToCart = (entries = []) => {
+    const validEntries = entries.filter((entry) => entry?.product?.id);
+    if (validEntries.length === 0) return;
+
+    const totalQtyAdded = validEntries.reduce((sum, e) => sum + Math.max(1, Number(e.quantity) || 1), 0);
+    const comboValue = validEntries.reduce(
+      (sum, e) => sum + Number(e.product.price || 820) * Math.max(1, Number(e.quantity) || 1),
+      0
+    );
+    trackMetaEvent('AddToCart', {
+      content_type: 'product',
+      content_ids: validEntries.map((e) => getMetaSku(e.product.slug || e.product.id)),
+      content_name: 'FIBERVITA 3-Flavor Discovery Trio',
+      contents: validEntries.map((e) => ({
+        id: getMetaSku(e.product.slug || e.product.id),
+        quantity: Math.max(1, Number(e.quantity) || 1),
+        item_price: Number(e.product.price || 820),
+      })),
+      num_items: totalQtyAdded,
+      currency: 'INR',
+      value: comboValue,
+    });
+
+    setOfferOptOut(false);
+    setCart((prevCart) => {
+      const updated = [...prevCart];
+      for (const entry of validEntries) {
+        const qtyAdded = Math.max(1, Math.min(10, Number(entry.quantity) || 1));
+        const prod = entry.product;
+        const idx = updated.findIndex((item) => item.id === prod.id);
+        if (idx > -1) {
+          updated[idx] = {
+            ...updated[idx],
+            quantity: Math.min(10, updated[idx].quantity + qtyAdded),
+          };
+        } else {
+          updated.push({
+            ...prod,
+            quantity: qtyAdded,
+            isSubscription: false,
+          });
+        }
+      }
+      return updated;
     });
     setIsCartOpen(true);
   };
@@ -172,6 +226,7 @@ export function CartProvider({ children }) {
   const clearCart = () => {
     setCart([]);
     setAppliedOfferCode(null);
+    setOfferOptOut(false);
   };
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -185,16 +240,35 @@ export function CartProvider({ children }) {
     : 0;
   const subtotalAfterSub = mrpSubtotal - subscriptionDiscount;
 
-  // Validate currently selected offer against current bag quantity
+  // Validate currently selected offer and auto-apply/upgrade the highest eligible tier
   const activeOffer = promoOffers.find(
     (offer) => offer.code === appliedOfferCode && totalItems >= offer.minQty
   ) || null;
 
   useEffect(() => {
-    if (isHydrated && appliedOfferCode && !activeOffer) {
-      setAppliedOfferCode(null);
+    if (!isHydrated) return;
+
+    if (totalItems === 0) {
+      if (appliedOfferCode) setAppliedOfferCode(null);
+      if (offerOptOut) setOfferOptOut(false);
+      return;
     }
-  }, [isHydrated, appliedOfferCode, activeOffer]);
+
+    if (appliedOfferCode && !activeOffer) {
+      setAppliedOfferCode(null);
+      return;
+    }
+
+    if (offerOptOut) return;
+
+    const bestOffer = getBestOfferForQty(promoOffers, totalItems);
+    if (!bestOffer) return;
+
+    const currentDiscount = activeOffer ? Number(activeOffer.discountAmount || 0) : -1;
+    if (!activeOffer || Number(bestOffer.discountAmount || 0) > currentDiscount) {
+      setAppliedOfferCode(bestOffer.code);
+    }
+  }, [isHydrated, totalItems, promoOffers, appliedOfferCode, activeOffer, offerOptOut]);
 
   const applyOfferCode = (rawCode) => {
     const code = (rawCode || '').trim().toUpperCase();
@@ -218,11 +292,13 @@ export function CartProvider({ children }) {
         message: `Add ${need} more box${need > 1 ? 'es' : ''} to unlock ${found.code} (${found.title}).`,
       };
     }
+    setOfferOptOut(false);
     setAppliedOfferCode(found.code);
     return { ok: true, message: `${found.code} applied! Saved ₹${found.discountAmount}.` };
   };
 
   const removeOfferCode = () => {
+    setOfferOptOut(true);
     setAppliedOfferCode(null);
   };
 
@@ -241,6 +317,7 @@ export function CartProvider({ children }) {
         isCartOpen,
         setIsCartOpen,
         addToCart,
+        addComboToCart,
         updateQuantity,
         setItemSubscription,
         subscribeAllMonthly,

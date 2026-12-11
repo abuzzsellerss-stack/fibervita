@@ -1,5 +1,5 @@
 import Script from 'next/script';
-import { Fraunces, Playfair_Display, Plus_Jakarta_Sans, Caveat } from 'next/font/google';
+import { Playfair_Display, Plus_Jakarta_Sans, Caveat } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
@@ -8,34 +8,26 @@ import InstallAppBanner from './components/InstallAppBanner';
 import MetaPixel from './components/MetaPixel';
 import { SITE_URL, BRAND_NAME, DEFAULT_OG_IMAGE, toAbsoluteUrl } from '../lib/seo';
 
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fraunces',
-  weight: ['400', '600', '700', '800', '900'],
-  style: ['normal', 'italic'],
-});
-
 const playfair = Playfair_Display({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-serif',
-  weight: ['600', '700', '800', '900'],
-  style: ['normal', 'italic'],
+  variable: '--font-playfair',
+  weight: ['700', '800', '900'],
+  style: ['normal'],
 });
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-jakarta',
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '600', '700', '800'],
 });
 
 const caveat = Caveat({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-caveat',
-  weight: ['600', '700'],
+  weight: ['700'],
 });
 
 export const metadata = {
@@ -70,10 +62,10 @@ export const metadata = {
     google: 'YwyYlQnpHkzgh2G4mkAxi9Altur2OdJ1Akh6QL7tmdI',
     ...(process.env.META_DOMAIN_VERIFICATION
       ? {
-          other: {
-            'facebook-domain-verification': process.env.META_DOMAIN_VERIFICATION,
-          },
-        }
+        other: {
+          'facebook-domain-verification': process.env.META_DOMAIN_VERIFICATION,
+        },
+      }
       : {}),
   },
   appleWebApp: {
@@ -91,7 +83,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${playfair.variable} ${jakarta.variable} ${caveat.variable}`}
+      className={`${playfair.variable} ${jakarta.variable} ${caveat.variable}`}
     >
       <body>
         <Script id="pwa-install-prompt-capture" strategy="beforeInteractive">

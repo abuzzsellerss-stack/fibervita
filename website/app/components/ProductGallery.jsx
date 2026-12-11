@@ -357,6 +357,9 @@ export default function ProductGallery({
                 <img
                   src={imgSrc}
                   alt={captions[idx] || `Product View ${idx + 1}`}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  decoding="async"
                   draggable={false}
                   style={{
                     width: '100%',
@@ -447,6 +450,8 @@ export default function ProductGallery({
                 <img
                   src={img}
                   alt={captions[idx] || `View ${idx + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   draggable={false}
                   style={{
                     width: '100%',

@@ -37,12 +37,12 @@ const orangeProduct = {
   marqueeText: 'ZESTY SUN ORANGE • ZERO LUMPS • ZERO ADDED SUGAR • 30 TRAVEL SACHETS • CURBS 3 PM CRAVINGS',
   heroImage: '/products/orange/Image 1.jpg',
   gallery: [
-    '/products/orange/Image 1.jpg',
-    '/products/orange/Image 2.jpg',
-    '/products/orange/Image 3.jpg',
-    '/products/orange/Image 4.jpg',
-    '/products/orange/Image 5.jpg',
-    '/products/orange/Image 6.jpg',
+    '/products/orange/Image 1.webp',
+    '/products/orange/Image 2.webp',
+    '/products/orange/Image 3.webp',
+    '/products/orange/Image 4.webp',
+    '/products/orange/Image 5.webp',
+    '/products/orange/Image 6.webp',
   ],
   galleryCaptions: [
     'Box of 30 Sachets + Fresh Husk Bowl',

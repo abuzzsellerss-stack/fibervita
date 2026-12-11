@@ -2,83 +2,142 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
-import { Activity, Heart, TrendingDown, Plane, IndianRupee, Timer, Crown, Moon, ArrowRight, Menu, X, ShoppingBag, User } from 'lucide-react';
-import { SUBSCRIPTIONS_ENABLED, useCart } from '../context/CartContext';
+import { Activity, Heart, TrendingDown, Plane, IndianRupee, Timer, Crown, Moon, Menu, X, ShoppingBag, User } from 'lucide-react';
+import { SUBSCRIPTIONS_ENABLED, getNetPackPricing, useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 
-// Pre-generated random-looking powder flakes to avoid hydration mismatch
+// Deterministic pseudo-random helper so SSR and client hydration produce identical markup
+const seededRatio = (seed) => {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+
 const FLAKES = Array.from({ length: 80 }).map((_, i) => ({
   id: i,
-  top: `${Math.random() * 120 - 10}%`,
-  left: `${Math.random() * 120 - 10}%`,
-  width: `${Math.random() * 8 + 3}px`,
-  height: `${Math.random() * 8 + 3}px`,
-  rotate: `${Math.random() * 360}deg`,
-  borderRadius: `${30 + Math.random() * 40}% ${30 + Math.random() * 40}% ${30 + Math.random() * 40}% ${30 + Math.random() * 40}%`,
+  top: `${(seededRatio(i * 7 + 1) * 120 - 10).toFixed(2)}%`,
+  left: `${(seededRatio(i * 7 + 2) * 120 - 10).toFixed(2)}%`,
+  width: `${(seededRatio(i * 7 + 3) * 8 + 3).toFixed(2)}px`,
+  height: `${(seededRatio(i * 7 + 4) * 8 + 3).toFixed(2)}px`,
+  rotate: `${(seededRatio(i * 7 + 5) * 360).toFixed(1)}deg`,
+  borderRadius: `${(30 + seededRatio(i * 7 + 6) * 40).toFixed(1)}% ${(30 + seededRatio(i * 7 + 8) * 40).toFixed(1)}% ${(30 + seededRatio(i * 7 + 9) * 40).toFixed(1)}% ${(30 + seededRatio(i * 7 + 10) * 40).toFixed(1)}%`,
   backgroundColor: ['#b38b6d', '#a07555', '#d4b499', '#8a5a3a'][i % 4],
-  opacity: Math.random() * 0.6 + 0.4,
+  opacity: Number((seededRatio(i * 7 + 11) * 0.6 + 0.4).toFixed(2)),
   layer: i % 3, // 0: back, 1: middle, 2: front
 }));
 
-const HERO_FLAVORS = {
-  trio: {
-    id: 'trio',
-    label: '🏆 TRIO BUNDLE',
-    name: 'The 3-Flavor Discovery Trio',
-    badge: 'BEST VALUE • 90 SACHETS',
-    image: '/trio_podium.png',
-    accent: '#FFA107',
-    desc: 'Zesty Orange + Sweet Strawberry + Plain 100%. Complete daily digestive routine for gut health and lasting satiety.',
-    price: '₹820',
-    ctaLink: '#products'
+const HOME_PRODUCTS = [
+  {
+    id: 'orange',
+    slug: 'orange',
+    cartName: 'FIBERVITA Zesty Sun Orange',
+    cardTitle: 'ZESTY ORANGE',
+    desc: 'A refreshing afternoon drink that fights the 3 PM snack craving.',
+    sachets: '30 Sachets',
+    sachetLabel: '30 Sachets × 4.5g',
+    rating: '4.9',
+    reviewCount: '384',
+    price: 820,
+    cardBg: '#ffe4cc',
+    btnClass: 'btn-primary',
+    image: '/products/orange/Box-Flow.webp',
+    alt: 'FIBERVITA Zesty Orange 30 Psyllium Husk Sachets Box',
+  },
+  {
+    id: 'strawberry',
+    slug: 'strawberry',
+    cartName: 'FIBERVITA Sweet Strawberry',
+    cardTitle: 'SWEET STRAWBERRY',
+    desc: 'The perfect dose to curb your appetite without the bloating.',
+    sachets: '30 Sachets',
+    sachetLabel: '30 Sachets × 4.5g',
+    rating: '4.9',
+    reviewCount: '318',
+    price: 820,
+    cardBg: '#ffccd8',
+    btnClass: 'btn-strawberry',
+    image: '/products/strawberry/Box-Flow.webp',
+    alt: 'FIBERVITA Sweet Strawberry 30 Psyllium Husk Sachets Box',
+  },
+  {
+    id: 'plain',
+    slug: 'plain',
+    cartName: 'FIBERVITA Plain 100% Natural',
+    cardTitle: 'PLAIN 100%',
+    desc: 'Blends invisibly into your favorite smoothies, oats, and baked goods.',
+    sachets: '30 Sachets',
+    sachetLabel: '30 Sachets × 5.5g',
+    rating: '4.9',
+    reviewCount: '295',
+    price: 820,
+    cardBg: '#e0e0e0',
+    btnClass: 'btn-yellow',
+    image: '/products/plain/Box-Flow.webp',
+    alt: 'FIBERVITA Plain 100% Pure Psyllium Husk 30 Sachets Box',
+  },
+];
+
+const NUTRITION_PROFILES = {
+  plain: {
+    tabLabel: 'Plain 100% Pure',
+    servingSize: 'Serving Size: 5.5g',
+    rows: [
+      { label: 'Energy (Calories)', val: '~16 Kcal', dv: '**' },
+      { label: 'Total Carbohydrate', val: '~4.95 Gm', dv: '2%' },
+      { label: 'Dietary Fiber', val: '~4.40 Gm', dv: '16%' },
+      { label: 'Total Sugars', val: '0 Gm', dv: '**' },
+      { label: 'Added Flavors / Sweeteners', val: '0 Gm (None)', dv: '**' },
+      { label: 'Psyllium / Ispaghula Husk', val: '5500 mg (5.5 Gm)', dv: '**' },
+    ],
+    ingredients:
+      '100% Pure Certified Psyllium / Ispaghula Husk (Plantago Ovata) — 5500 mg per sachet. Zero added sugars, flavours, colours, or preservatives.',
   },
   orange: {
-    id: 'orange',
-    label: '🍊 ZESTY ORANGE',
-    name: 'Zesty Orange Prebiotic Fiber',
-    badge: 'AFTERNOON HYDRATION • 30 SACHETS',
-    image: '/products/orange/Box-Flow.png',
-    accent: '#FF6A00',
-    desc: 'Refreshing sweet citrus profile. The afternoon ritual that curbs 3 PM snack cravings before they start.',
-    price: '₹820',
-    ctaLink: '/orange'
+    tabLabel: 'Zesty Orange',
+    servingSize: 'Serving Size: 4.5g',
+    rows: [
+      { label: 'Energy (Calories)', val: '~12 Kcal', dv: '**' },
+      { label: 'Total Carbohydrate', val: '~3.7 Gm', dv: '1%' },
+      { label: 'Dietary Fiber', val: '~3.5 Gm', dv: '13%' },
+      { label: 'Soluble Fiber', val: '~3.0 Gm', dv: '**' },
+      { label: 'Total Sugars', val: '0 Gm', dv: '**' },
+      { label: 'Sodium', val: '30 mg', dv: '1%' },
+      { label: 'Psyllium / Ispaghula Husk', val: '3500 mg (3.5 Gm)', dv: '**' },
+    ],
+    ingredients:
+      'Psyllium / Ispaghula Husk (3500mg), Acidity Regulator (Citric Acid, Sodium Hydrogen Carbonate), Mannitol, Sucralose, Natural and Artificial Orange Flavour.',
   },
   strawberry: {
-    id: 'strawberry',
-    label: '🍓 SWEET STRAWBERRY',
-    name: 'Sweet Strawberry Prebiotic Fiber',
-    badge: 'SMOOTHIE BOOSTER • 30 SACHETS',
-    image: '/products/strawberry/Box-Flow.png',
-    accent: '#FF0055',
-    desc: 'Dessert-like berry sweetness with zero added sugar. Blends effortlessly into morning shakes, yogurt, or cold water.',
-    price: '₹820',
-    ctaLink: '/strawberry'
+    tabLabel: 'Sweet Strawberry',
+    servingSize: 'Serving Size: 4.5g',
+    rows: [
+      { label: 'Energy (Calories)', val: '~12 Kcal', dv: '**' },
+      { label: 'Total Carbohydrate', val: '~3.7 Gm', dv: '1%' },
+      { label: 'Dietary Fiber', val: '~3.5 Gm', dv: '13%' },
+      { label: 'Soluble Fiber', val: '~3.0 Gm', dv: '**' },
+      { label: 'Total Sugars', val: '0 Gm', dv: '**' },
+      { label: 'Sodium', val: '30 mg', dv: '1%' },
+      { label: 'Psyllium / Ispaghula Husk', val: '3500 mg (3.5 Gm)', dv: '**' },
+    ],
+    ingredients:
+      'Psyllium / Ispaghula Husk (3500mg), Acidity Regulator (Citric Acid, Sodium Hydrogen Carbonate), Mannitol, Sucralose, Natural and Artificial Strawberry Flavour.',
   },
-  plain: {
-    id: 'plain',
-    label: '🌾 PLAIN 100%',
-    name: '100% Pure Unflavored Prebiotic Fiber',
-    badge: 'INVISIBLE FIBRE • 30 SACHETS',
-    image: '/products/plain/Box-Flow.png',
-    accent: '#B8860B',
-    desc: 'Completely unflavored ultra-refined ispaghula husk. Mixes invisibly into oatmeal, protein shakes, soups, or baking.',
-    price: '₹820',
-    ctaLink: '/plain'
-  }
 };
 
 export default function Home() {
-  const { addToCart, setIsCartOpen, totalItems } = useCart();
+  const { addToCart, addComboToCart, setIsCartOpen, totalItems, promoOffers } = useCart();
   const { user } = useAuth();
-  const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [heroFlavor, setHeroFlavor] = useState('trio');
   const [activeHoverFlavor, setActiveHoverFlavor] = useState(null);
-  const containerRef = useRef(null);
+  const [nutritionFlavor, setNutritionFlavor] = useState('plain');
+  const whySectionRef = useRef(null);
+
+  const singleOfferPricing = getNetPackPricing(820, 1, promoOffers);
+  const trioOfferPricing = getNetPackPricing(820, 3, promoOffers);
+  const activeNutrition = NUTRITION_PROFILES[nutritionFlavor] || NUTRITION_PROFILES.plain;
 
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
+    target: whySectionRef,
+    offset: ['start end', 'end start'],
   });
 
   const mouseX = useMotionValue(0);
@@ -98,23 +157,21 @@ export default function Home() {
   // Combine scroll progress and mouse position for 3D parallax
   const x1 = useTransform(smoothMouseX, [-1, 1], [30, -30]);
   const y1 = useTransform(
-    [scrollYProgress, smoothMouseY], 
+    [scrollYProgress, smoothMouseY],
     ([s, m]) => (s * 400 - 200) + (m * -30)
   );
 
   const x2 = useTransform(smoothMouseX, [-1, 1], [-50, 50]);
   const y2 = useTransform(
-    [scrollYProgress, smoothMouseY], 
+    [scrollYProgress, smoothMouseY],
     ([s, m]) => (s * -300 + 150) + (m * 50)
   );
 
   const x3 = useTransform(smoothMouseX, [-1, 1], [80, -80]);
   const y3 = useTransform(
-    [scrollYProgress, smoothMouseY], 
+    [scrollYProgress, smoothMouseY],
     ([s, m]) => (s * 550 - 250) + (m * -80)
   );
-
-  const y4 = useTransform(scrollYProgress, [0, 1], [250, -250]);
 
   // 3D Botanical Hero Parallax & Tilt Motion
   const heroTiltX = useTransform(smoothMouseY, [-1, 1], [8, -8]);
@@ -129,17 +186,8 @@ export default function Home() {
   const doodleWeightX = useTransform(smoothMouseX, [-1, 1], [12, -12]);
   const doodleWeightY = useTransform(smoothMouseY, [-1, 1], [-10, 10]);
 
-  const doodleNaturalX = useTransform(smoothMouseX, [-1, 1], [8, -8]);
-  const doodleNaturalY = useTransform(smoothMouseY, [-1, 1], [10, -10]);
-
   const doodlePlainX = useTransform(smoothMouseX, [-1, 1], [-10, 10]);
   const doodlePlainY = useTransform(smoothMouseY, [-1, 1], [10, -10]);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
 
   return (
     <main>
@@ -237,10 +285,7 @@ export default function Home() {
       )}
 
       {/* Deconstructed 3D Modular Botanical Hero */}
-      <section 
-        className="hero-modular-section" 
-        ref={containerRef}
-      >
+      <section className="hero-modular-section">
         {/* Layer 0: Background Warm Sand Dunes Canvas & Botanical Flourishes */}
         <div className="hero-modular-bg-sand" />
         <img src="/hero/botanical_flourish.svg" className="hero-botanical-corner top-left" alt="" />
@@ -249,12 +294,12 @@ export default function Home() {
 
         <div className="hero-modular-container">
           {/* LEFT: Real HTML Typography & Interactive CTAs */}
-          <motion.div 
+          <motion.div
             className="hero-modular-text-col"
             style={{
               x: textDriftX,
               y: textDriftY,
-              transformStyle: 'preserve-3d'
+              transformStyle: 'preserve-3d',
             }}
           >
             <div className="hero-modular-eyebrow">
@@ -275,8 +320,8 @@ export default function Home() {
             </p>
 
             <div className="hero-modular-ctas">
-              <motion.a 
-                href="#products" 
+              <motion.a
+                href="#products"
                 className="hero-modular-btn-primary"
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.96 }}
@@ -285,17 +330,28 @@ export default function Home() {
                 <span className="hero-btn-arrow-disc">→</span>
               </motion.a>
 
-              <motion.a 
-                href="#why-fiber" 
+              <motion.a
+                href="#why-fiber"
                 className="hero-modular-btn-link"
                 whileHover={{ scale: 1.06, x: 3 }}
               >
                 LEARN MORE
               </motion.a>
             </div>
+
+            <div className="hero-offer-strip">
+              <span>★ 4.9 (997+ Reviews)</span>
+              <span>•</span>
+              <span>
+                From <strong>₹{singleOfferPricing.netTotal}</strong> with{' '}
+                <span className="hero-offer-code">{singleOfferPricing.bestOffer?.code || 'FIRST100'}</span>
+              </span>
+              <span>•</span>
+              <span>Free Shipping</span>
+            </div>
           </motion.div>
 
-          {/* RIGHT: Separate 3-Podium Interactive Showcase (Web 16:9 + Mobile 3:4) */}
+          {/* RIGHT: Single Responsive Podium Showcase (Web 16:9 + Mobile 3:4 via <picture>) */}
           <div className="hero-modular-stage-viewport">
             <motion.div
               className="hero-modular-stage-3d"
@@ -305,91 +361,98 @@ export default function Home() {
                 transformStyle: 'preserve-3d',
               }}
             >
-              {/* Web Desktop 3-Separate-Podium Artwork */}
-              <div className="hero-podium-wrap hero-podium-desktop-only">
-                <img
-                  src="/hero/hero_podiums_web.webp"
-                  alt="Fibervita Strawberry, Plain 100% Natural, and Orange on Three Separate Stone Podiums"
-                  className="hero-podium-artwork"
-                />
+              <div className="hero-podium-wrap">
+                <picture className="hero-podium-picture">
+                  <source media="(max-width: 900px)" srcSet="/hero/hero_podiums_mobile.webp" />
+                  <img
+                    src="/hero/hero_podiums_web.webp"
+                    alt="Fibervita Strawberry, Plain 100% Natural, and Orange on Three Separate Stone Podiums"
+                    width={1600}
+                    height={893}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="hero-podium-artwork"
+                  />
+                </picture>
 
-                {/* Interactive Clickable Hotspots per Pedestal */}
-                <Link
-                  href="/strawberry"
-                  aria-label="Explore Fibervita Sweet Strawberry"
-                  className={`podium-hotspot hotspot-web-strawberry ${activeHoverFlavor === 'strawberry' ? 'is-hovered' : ''}`}
-                  onMouseEnter={() => setActiveHoverFlavor('strawberry')}
-                  onMouseLeave={() => setActiveHoverFlavor(null)}
-                >
-                  <span className="hotspot-pill pill-strawberry">Strawberry →</span>
-                </Link>
+                {/* Desktop Hotspots & Floating Doodles */}
+                <div className="hero-podium-desktop-only">
+                  <Link
+                    href="/strawberry"
+                    aria-label="Explore Fibervita Sweet Strawberry"
+                    className={`podium-hotspot hotspot-web-strawberry ${activeHoverFlavor === 'strawberry' ? 'is-hovered' : ''}`}
+                    onMouseEnter={() => setActiveHoverFlavor('strawberry')}
+                    onMouseLeave={() => setActiveHoverFlavor(null)}
+                  >
+                    <span className="hotspot-pill pill-strawberry">Strawberry →</span>
+                  </Link>
 
-                <Link
-                  href="/plain"
-                  aria-label="Explore Fibervita Plain 100% Natural"
-                  className={`podium-hotspot hotspot-web-plain ${activeHoverFlavor === 'plain' ? 'is-hovered' : ''}`}
-                  onMouseEnter={() => setActiveHoverFlavor('plain')}
-                  onMouseLeave={() => setActiveHoverFlavor(null)}
-                >
-                  <span className="hotspot-pill pill-plain">Plain 100% →</span>
-                </Link>
+                  <Link
+                    href="/plain"
+                    aria-label="Explore Fibervita Plain 100% Natural"
+                    className={`podium-hotspot hotspot-web-plain ${activeHoverFlavor === 'plain' ? 'is-hovered' : ''}`}
+                    onMouseEnter={() => setActiveHoverFlavor('plain')}
+                    onMouseLeave={() => setActiveHoverFlavor(null)}
+                  >
+                    <span className="hotspot-pill pill-plain">Plain 100% →</span>
+                  </Link>
 
-                <Link
-                  href="/orange"
-                  aria-label="Explore Fibervita Zesty Orange"
-                  className={`podium-hotspot hotspot-web-orange ${activeHoverFlavor === 'orange' ? 'is-hovered' : ''}`}
-                  onMouseEnter={() => setActiveHoverFlavor('orange')}
-                  onMouseLeave={() => setActiveHoverFlavor(null)}
-                >
-                  <span className="hotspot-pill pill-orange">Zesty Orange →</span>
-                </Link>
+                  <Link
+                    href="/orange"
+                    aria-label="Explore Fibervita Zesty Orange"
+                    className={`podium-hotspot hotspot-web-orange ${activeHoverFlavor === 'orange' ? 'is-hovered' : ''}`}
+                    onMouseEnter={() => setActiveHoverFlavor('orange')}
+                    onMouseLeave={() => setActiveHoverFlavor(null)}
+                  >
+                    <span className="hotspot-pill pill-orange">Zesty Orange →</span>
+                  </Link>
 
-                {/* Open-Sky Hand-Drawn Doodles (1 Above Each Separate Podium) */}
-                <motion.div
-                  className={`stage-doodle doodle-web-gut ${activeHoverFlavor === 'strawberry' ? 'highlighted' : ''}`}
-                  style={{ x: doodleGutX, y: doodleGutY }}
-                >
-                  <img src="/hero/doodle_gut.svg" alt="Supports Healthy Gut" />
-                </motion.div>
+                  <motion.div
+                    className={`stage-doodle doodle-web-gut ${activeHoverFlavor === 'strawberry' ? 'highlighted' : ''}`}
+                    style={{ x: doodleGutX, y: doodleGutY }}
+                  >
+                    <img src="/hero/doodle_gut.svg" alt="Supports Healthy Gut" />
+                  </motion.div>
 
-                <motion.div
-                  className={`stage-doodle doodle-web-plain ${activeHoverFlavor === 'plain' ? 'highlighted' : ''}`}
-                  style={{ x: doodlePlainX, y: doodlePlainY }}
-                >
-                  <img src="/hero/doodle_plain.svg" alt="100% Pure Plain" />
-                </motion.div>
+                  <motion.div
+                    className={`stage-doodle doodle-web-plain ${activeHoverFlavor === 'plain' ? 'highlighted' : ''}`}
+                    style={{ x: doodlePlainX, y: doodlePlainY }}
+                  >
+                    <img src="/hero/doodle_plain.svg" alt="100% Pure Plain" />
+                  </motion.div>
 
-                <motion.div
-                  className={`stage-doodle doodle-web-weight ${activeHoverFlavor === 'orange' ? 'highlighted' : ''}`}
-                  style={{ x: doodleWeightX, y: doodleWeightY }}
-                >
-                  <img src="/hero/doodle_weight.svg" alt="Weight Management" />
-                </motion.div>
-              </div>
+                  <motion.div
+                    className={`stage-doodle doodle-web-weight ${activeHoverFlavor === 'orange' ? 'highlighted' : ''}`}
+                    style={{ x: doodleWeightX, y: doodleWeightY }}
+                  >
+                    <img src="/hero/doodle_weight.svg" alt="Weight Management" />
+                  </motion.div>
+                </div>
 
-              {/* Mobile Dedicated 3:4 Vertical 3-Separate-Podium Artwork */}
-              <div className="hero-podium-wrap hero-podium-mobile-only">
-                <img
-                  src="/hero/hero_podiums_mobile.webp"
-                  alt="Fibervita Strawberry, Orange, and Plain 100% on Separate Stone Podiums"
-                  className="hero-podium-artwork"
-                />
-
-                <Link
-                  href="/strawberry"
-                  aria-label="Explore Fibervita Sweet Strawberry"
-                  className="podium-hotspot hotspot-mob-strawberry"
-                />
-                <Link
-                  href="/orange"
-                  aria-label="Explore Fibervita Zesty Orange"
-                  className="podium-hotspot hotspot-mob-orange"
-                />
-                <Link
-                  href="/plain"
-                  aria-label="Explore Fibervita Plain 100% Natural"
-                  className="podium-hotspot hotspot-mob-plain"
-                />
+                {/* Mobile Interactive Tappable Podium Pills */}
+                <div className="hero-podium-mobile-only">
+                  <Link
+                    href="/strawberry"
+                    aria-label="Explore Fibervita Sweet Strawberry"
+                    className="podium-hotspot hotspot-mob-strawberry"
+                  >
+                    <span className="hotspot-pill-mob pill-strawberry">Strawberry →</span>
+                  </Link>
+                  <Link
+                    href="/orange"
+                    aria-label="Explore Fibervita Zesty Orange"
+                    className="podium-hotspot hotspot-mob-orange"
+                  >
+                    <span className="hotspot-pill-mob pill-orange">Orange →</span>
+                  </Link>
+                  <Link
+                    href="/plain"
+                    aria-label="Explore Fibervita Plain 100% Natural"
+                    className="podium-hotspot hotspot-mob-plain"
+                  >
+                    <span className="hotspot-pill-mob pill-plain">Plain 100% →</span>
+                  </Link>
+                </div>
               </div>
             </motion.div>
           </div>
@@ -403,19 +466,17 @@ export default function Home() {
       </section>
 
       <div className="marquee-wrapper">
-        <div className="marquee-content">
-          <span className="marquee-item">ZERO CLUMP, ALL FLAVOR</span>
-          <span className="marquee-item">✦</span>
-          <span className="marquee-item">FIGHT 3PM CRAVINGS</span>
-          <span className="marquee-item">✦</span>
-          <span className="marquee-item">STEALTH HEALTH</span>
-          <span className="marquee-item">✦</span>
-          <span className="marquee-item">ZERO CLUMP, ALL FLAVOR</span>
-          <span className="marquee-item">✦</span>
-          <span className="marquee-item">FIGHT 3PM CRAVINGS</span>
-          <span className="marquee-item">✦</span>
-          <span className="marquee-item">STEALTH HEALTH</span>
-          <span className="marquee-item">✦</span>
+        <div className="marquee-content" style={{ animationDuration: '24s' }}>
+          {[0, 1, 2, 3].map((idx) => (
+            <span key={idx} style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <span className="marquee-item">ZERO CLUMP, ALL FLAVOR</span>
+              <span className="marquee-item" aria-hidden="true">✦</span>
+              <span className="marquee-item">FIGHT 3PM CRAVINGS</span>
+              <span className="marquee-item" aria-hidden="true">✦</span>
+              <span className="marquee-item">STEALTH HEALTH</span>
+              <span className="marquee-item" aria-hidden="true">✦</span>
+            </span>
+          ))}
         </div>
       </div>
 
@@ -423,193 +484,182 @@ export default function Home() {
         <div className="container">
           <h2 className="section-title">CHOOSE YOUR FUEL</h2>
           <div className="grid-3">
-            {/* Zesty Orange */}
-            <div className="product-card" style={{ display: 'flex', flexDirection: 'column' }}>
-              <Link href="/orange" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
-                <div className="product-image-container" style={{ background: '#ffe4cc', padding: 0, cursor: 'pointer' }}>
-                  <img src="/products/orange/Box-Flow.png" alt="Zesty Orange Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                </div>
-              </Link>
-              <div className="product-info" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <Link href="/orange" style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <h3 className="product-title" style={{ cursor: 'pointer' }}>ZESTY ORANGE</h3>
-                </Link>
-                <p className="product-desc">A refreshing afternoon drink that fights the 3 PM snack craving.</p>
-                <div className="product-price">₹820</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: 'auto', paddingTop: '12px' }}>
-                  <Link
-                    href="/orange"
-                    className="btn btn-outline"
-                    style={{
-                      textDecoration: 'none',
-                      textAlign: 'center',
-                      padding: '10px 4px',
-                      fontSize: '0.85rem',
-                      fontWeight: 800,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: '6px',
-                      border: '2px solid #1F2937',
-                      color: '#1F2937',
-                      background: '#FFFFFF',
-                    }}
-                  >
-                    DETAILS
+            {HOME_PRODUCTS.map((item) => {
+              const cardPricing = getNetPackPricing(item.price, 1, promoOffers);
+              return (
+                <div key={item.id} className="product-card" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <Link href={`/${item.slug}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                    <div className="product-image-container" style={{ background: item.cardBg, padding: 0, cursor: 'pointer' }}>
+                      <img
+                        src={item.image}
+                        alt={item.alt}
+                        width={900}
+                        height={900}
+                        loading="lazy"
+                        decoding="async"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    </div>
                   </Link>
-                  <button
-                    onClick={() =>
-                      addToCart(
-                        {
-                          id: 'orange',
-                          slug: 'orange',
-                          name: 'FIBERVITA Zesty Sun Orange',
-                          price: 820,
-                          image: '/products/orange/Box-Flow.png',
-                          sachets: '30 Sachets',
-                        },
-                        1
-                      )
-                    }
-                    className="btn btn-primary"
-                    style={{
-                      padding: '10px 4px',
-                      fontSize: '0.85rem',
-                      fontWeight: 800,
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    ADD TO BAG
-                  </button>
+                  <div className="product-info" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '8px',
+                        flexWrap: 'wrap',
+                        marginBottom: '10px',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: 800,
+                          background: '#FFF4DD',
+                          border: '1.5px solid #171717',
+                          padding: '2px 8px',
+                          color: '#2D114D',
+                        }}
+                      >
+                        ★ {item.rating} ({item.reviewCount})
+                      </span>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#4A3A2C' }}>
+                        {item.sachetLabel}
+                      </span>
+                    </div>
+                    <Link href={`/${item.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                      <h3 className="product-title" style={{ cursor: 'pointer' }}>{item.cardTitle}</h3>
+                    </Link>
+                    <p className="product-desc">{item.desc}</p>
+                    <div className="product-price" style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                      <span>₹{cardPricing.netTotal}</span>
+                      {cardPricing.discountAmount > 0 && (
+                        <span style={{ fontSize: '1rem', textDecoration: 'line-through', color: '#78716C', fontWeight: 600 }}>
+                          ₹{item.price}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#059669', marginBottom: '14px' }}>
+                      {cardPricing.bestOffer
+                        ? `${cardPricing.bestOffer.code} auto-applied (-₹${cardPricing.discountAmount}) · ₹${Math.round(cardPricing.netTotal / 30)}/day`
+                        : `₹${Math.round(item.price / 30)}/day · Free Shipping`}
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: 'auto', paddingTop: '8px' }}>
+                      <Link
+                        href={`/${item.slug}`}
+                        className="btn btn-outline"
+                        style={{
+                          textDecoration: 'none',
+                          textAlign: 'center',
+                          padding: '10px 4px',
+                          fontSize: '0.85rem',
+                          fontWeight: 800,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: '6px',
+                          border: '2px solid #1F2937',
+                          color: '#1F2937',
+                          background: '#FFFFFF',
+                        }}
+                      >
+                        DETAILS
+                      </Link>
+                      <button
+                        onClick={() =>
+                          addToCart(
+                            {
+                              id: item.id,
+                              slug: item.slug,
+                              name: item.cartName,
+                              price: item.price,
+                              image: item.image,
+                              sachets: item.sachets,
+                            },
+                            1
+                          )
+                        }
+                        className={`btn ${item.btnClass}`}
+                        style={{
+                          padding: '10px 4px',
+                          fontSize: '0.85rem',
+                          fontWeight: 800,
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ADD TO BAG
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              );
+            })}
+          </div>
 
-            {/* Sweet Strawberry */}
-            <div className="product-card" style={{ display: 'flex', flexDirection: 'column' }}>
-              <Link href="/strawberry" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
-                <div className="product-image-container" style={{ background: '#ffccd8', padding: 0, cursor: 'pointer' }}>
-                  <img src="/products/strawberry/Box-Flow.png" alt="Sweet Strawberry Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                </div>
-              </Link>
-              <div className="product-info" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <Link href="/strawberry" style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <h3 className="product-title" style={{ cursor: 'pointer' }}>SWEET STRAWBERRY</h3>
-                </Link>
-                <p className="product-desc">The perfect dose to curb your appetite without the bloating.</p>
-                <div className="product-price">₹820</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: 'auto', paddingTop: '12px' }}>
-                  <Link
-                    href="/strawberry"
-                    className="btn btn-outline"
-                    style={{
-                      textDecoration: 'none',
-                      textAlign: 'center',
-                      padding: '10px 4px',
-                      fontSize: '0.85rem',
-                      fontWeight: 800,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: '6px',
-                      border: '2px solid #1F2937',
-                      color: '#1F2937',
-                      background: '#FFFFFF',
-                    }}
-                  >
-                    DETAILS
-                  </Link>
-                  <button
-                    onClick={() =>
-                      addToCart(
-                        {
-                          id: 'strawberry',
-                          slug: 'strawberry',
-                          name: 'FIBERVITA Sweet Strawberry',
-                          price: 820,
-                          image: '/products/strawberry/Box-Flow.png',
-                          sachets: '30 Sachets',
-                        },
-                        1
-                      )
-                    }
-                    className="btn btn-strawberry"
-                    style={{
-                      padding: '10px 4px',
-                      fontSize: '0.85rem',
-                      fontWeight: 800,
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    ADD TO BAG
-                  </button>
-                </div>
+          {/* 3-Flavor Discovery Trio Bundle (Maximizes AOV via GUT300 auto-discount) */}
+          <div className="trio-bundle-card">
+            <img
+              src="/trio_podium.webp"
+              alt="FIBERVITA 3-Flavor Discovery Trio — Zesty Orange, Sweet Strawberry, and Plain 100%"
+              width={1000}
+              height={563}
+              loading="lazy"
+              decoding="async"
+              className="trio-bundle-thumb"
+            />
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                <span style={{ background: '#2D114D', color: '#FFA107', fontSize: '0.72rem', fontWeight: 900, padding: '3px 9px' }}>
+                  BEST VALUE · 90 SACHETS
+                </span>
+                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#059669' }}>
+                  {trioOfferPricing.bestOffer
+                    ? `${trioOfferPricing.bestOffer.code} Auto-Applied (-₹${trioOfferPricing.discountAmount})`
+                    : 'Free Express Delivery'}
+                </span>
               </div>
+              <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.7rem', fontWeight: 900, color: '#171717', marginBottom: '4px' }}>
+                The 3-Flavor Discovery Trio
+              </h3>
+              <p style={{ fontSize: '0.95rem', fontWeight: 600, color: '#4A3A2C', margin: 0 }}>
+                1× Zesty Orange + 1× Sweet Strawberry + 1× Plain 100%. Only ₹{trioOfferPricing.perBox}/box with Free Express Delivery.
+              </p>
             </div>
-
-            {/* Plain */}
-            <div className="product-card" style={{ display: 'flex', flexDirection: 'column' }}>
-              <Link href="/plain" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
-                <div className="product-image-container" style={{ background: '#e0e0e0', padding: 0, cursor: 'pointer' }}>
-                  <img src="/products/plain/Box-Flow.png" alt="Plain 100% Sachet" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                </div>
-              </Link>
-              <div className="product-info" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <Link href="/plain" style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <h3 className="product-title" style={{ cursor: 'pointer' }}>PLAIN 100%</h3>
-                </Link>
-                <p className="product-desc">Blends invisibly into your favorite smoothies, oats, and baked goods.</p>
-                <div className="product-price">₹820</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: 'auto', paddingTop: '12px' }}>
-                  <Link
-                    href="/plain"
-                    className="btn btn-outline"
-                    style={{
-                      textDecoration: 'none',
-                      textAlign: 'center',
-                      padding: '10px 4px',
-                      fontSize: '0.85rem',
-                      fontWeight: 800,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: '6px',
-                      border: '2px solid #1F2937',
-                      color: '#1F2937',
-                      background: '#FFFFFF',
-                    }}
-                  >
-                    DETAILS
-                  </Link>
-                  <button
-                    onClick={() =>
-                      addToCart(
-                        {
-                          id: 'plain',
-                          slug: 'plain',
-                          name: 'FIBERVITA Plain 100% Natural',
-                          price: 820,
-                          image: '/products/plain/Box-Flow.png',
-                          sachets: '30 Sachets',
-                        },
-                        1
-                      )
-                    }
-                    className="btn btn-yellow"
-                    style={{
-                      padding: '10px 4px',
-                      fontSize: '0.85rem',
-                      fontWeight: 800,
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    ADD TO BAG
-                  </button>
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                <span style={{ fontSize: '1.8rem', fontWeight: 900, color: '#2D114D' }}>
+                  ₹{trioOfferPricing.netTotal}
+                </span>
+                {trioOfferPricing.discountAmount > 0 && (
+                  <span style={{ fontSize: '1rem', textDecoration: 'line-through', color: '#78716C', fontWeight: 700 }}>
+                    ₹{trioOfferPricing.mrpTotal}
+                  </span>
+                )}
               </div>
+              <button
+                type="button"
+                onClick={() =>
+                  addComboToCart(
+                    HOME_PRODUCTS.map((item) => ({
+                      product: {
+                        id: item.id,
+                        slug: item.slug,
+                        name: item.cartName,
+                        price: item.price,
+                        image: item.image,
+                        sachets: item.sachets,
+                      },
+                      quantity: 1,
+                    }))
+                  )
+                }
+                className="btn btn-primary"
+                style={{ padding: '12px 22px', fontSize: '0.92rem', whiteSpace: 'nowrap' }}
+              >
+                ADD ALL 3 FLAVORS • ₹{trioOfferPricing.netTotal}
+              </button>
             </div>
           </div>
         </div>
@@ -631,7 +681,7 @@ export default function Home() {
           </div>
         </div>
         <div className="split-half" style={{ background: 'var(--bg-plum)', display: 'flex', flexDirection: 'column', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-          <img src="/science.png" alt="Science Background" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0, opacity: 0.35, mixBlendMode: 'multiply' }} />
+          <img src="/science.webp" alt="Science Background" width={1024} height={1024} loading="lazy" decoding="async" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0, opacity: 0.35, mixBlendMode: 'multiply' }} />
           <div style={{ position: 'relative', zIndex: 1 }}>
           <h2 className="stat-title" style={{ color: 'var(--accent-yellow)' }}>
             ONLY<br/>15G
@@ -647,7 +697,7 @@ export default function Home() {
       </div>
 
       <section id="recipes" className="section" style={{ position: 'relative', overflow: 'hidden', background: 'linear-gradient(180deg, #F5E3C8 0%, #FAF7F2 100%)', color: 'var(--text-primary)', borderTop: 'var(--border-thick)', borderBottom: 'var(--border-thick)' }}>
-        <img src="/recipes.png" alt="Recipes Background" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0, opacity: 0.12 }} />
+        <img src="/recipes.webp" alt="Recipes Background" width={1024} height={1024} loading="lazy" decoding="async" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0, opacity: 0.12 }} />
         <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ textAlign: 'center', marginBottom: '14px' }}>
             <span style={{ display: 'inline-block', background: '#B86B1E', color: '#FFFFFF', fontFamily: 'var(--font-sans)', fontWeight: 800, fontSize: '0.8rem', letterSpacing: '1.8px', padding: '7px 16px', borderRadius: '6px' }}>
@@ -690,15 +740,30 @@ export default function Home() {
       <section className="featured-section">
         <h2 className="featured-title">Available On</h2>
         <div className="featured-logos">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon" className="logo-img" style={{ height: '35px' }} />
-          <img src="https://www.google.com/s2/favicons?sz=256&domain_url=flipkart.com" alt="Flipkart" className="logo-img" style={{ height: '40px', borderRadius: '8px' }} />
-          <img src="https://www.google.com/s2/favicons?sz=256&domain_url=blinkit.com" alt="Blinkit" className="logo-img" style={{ height: '40px', borderRadius: '8px' }} />
-          <img src="https://www.google.com/s2/favicons?sz=256&domain_url=zeptonow.com" alt="Zepto" className="logo-img" style={{ height: '40px', borderRadius: '8px' }} />
-          <img src="https://www.google.com/s2/favicons?sz=256&domain_url=swiggy.com" alt="Instamart" className="logo-img" style={{ height: '40px', borderRadius: '8px' }} />
+          <div className="marketplace-badge">
+            <span style={{ color: '#FF9900', fontWeight: 900 }}>a</span>
+            <span>Amazon</span>
+          </div>
+          <div className="marketplace-badge">
+            <span style={{ color: '#2874F0', fontWeight: 900 }}>f</span>
+            <span>Flipkart</span>
+          </div>
+          <div className="marketplace-badge">
+            <span style={{ color: '#0C831F', fontWeight: 900 }}>b</span>
+            <span>Blinkit</span>
+          </div>
+          <div className="marketplace-badge">
+            <span style={{ color: '#5A1E8A', fontWeight: 900 }}>z</span>
+            <span>Zepto</span>
+          </div>
+          <div className="marketplace-badge">
+            <span style={{ color: '#FC8019', fontWeight: 900 }}>s</span>
+            <span>Instamart</span>
+          </div>
         </div>
       </section>
 
-      <section className="why-section" ref={containerRef}>
+      <section className="why-section" ref={whySectionRef}>
         <div className="why-banner-container" style={{ position: 'relative' }}>
           
           {/* Powder Parallax Layers */}
@@ -815,13 +880,28 @@ export default function Home() {
               100% TRANSPARENT
             </div>
 
-            <h2 className="large-title" style={{ marginTop: '6px' }}>Nutrition Facts</h2>
-            
+            <h2 className="large-title" style={{ marginTop: '6px', marginBottom: '14px' }}>Nutrition Facts</h2>
+
+            <div className="nutrition-flavor-tabs" role="tablist" aria-label="Select flavor nutrition facts">
+              {Object.entries(NUTRITION_PROFILES).map(([key, cfg]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={nutritionFlavor === key}
+                  onClick={() => setNutritionFlavor(key)}
+                  className={`nutrition-flavor-tab ${nutritionFlavor === key ? 'is-active' : ''}`}
+                >
+                  {cfg.tabLabel}
+                </button>
+              ))}
+            </div>
+
             <div className="nutrition-meta-row">
-              <span>Serving Size: 5.5g</span>
+              <span>{activeNutrition.servingSize}</span>
               <span>30 Sachets per Box</span>
             </div>
-            
+
             <div className="nutrition-table-wrap">
               <table className="nutrition-table">
                 <thead>
@@ -832,17 +912,7 @@ export default function Home() {
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    { label: "Energy (Calories)", val: "~16 Kcal", dv: "<1%" },
-                    { label: "Total Carbohydrate", val: "~4.95 Gm", dv: "2%" },
-                    { label: "Dietary Fiber", val: "~4.40 Gm", dv: "16%" },
-                    { label: "Soluble Fiber", val: "~3.52 Gm", dv: "**" },
-                    { label: "Total Sugars", val: "0 Gm", dv: "**" },
-                    { label: "Sodium", val: "~5.5 mg", dv: "<1%" },
-                    { label: "Iron", val: "~0.6 mg", dv: "3%" },
-                    { label: "Potassium", val: "~45 mg", dv: "1%" },
-                    { label: "Psyllium Husk", val: "5500mg (5.5Gm)", dv: "**" },
-                  ].map((row, i) => (
+                  {activeNutrition.rows.map((row, i) => (
                     <tr key={i} className="nutrition-body-row">
                       <td>{row.label}</td>
                       <td className="num-col val-col">{row.val}</td>
@@ -852,12 +922,12 @@ export default function Home() {
                 </tbody>
               </table>
             </div>
-            
+
             <p className="nutrition-ingredients">
-              Other Ingredients: Citric Acid, Mannitol, Sucralose, Natural and artificial strawberry Flavour.
+              <strong>Ingredients:</strong> {activeNutrition.ingredients}
             </p>
           </div>
-          
+
         </div>
       </section>
 
@@ -865,21 +935,41 @@ export default function Home() {
         <h2 className="section-title">TONS OF 5 STAR REVIEWS!</h2>
         <div className="container">
           <div className="grid-3">
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <h3 className="review-title">IT'S HONESTLY DELICIOUS</h3>
-              <p className="review-text">I was skeptical about fiber supplements, but this blends instantly. No chalky taste. Absolutely amazing.</p>
-            </div>
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <h3 className="review-title">WOW! TASTES TERRIFIC!!!</h3>
-              <p className="review-text">I travel a lot for work and my digestion used to suffer. Fibervita completely fixed my routine. The strawberry flavor is my favorite.</p>
-            </div>
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <h3 className="review-title">GREAT TASTE. PERFECT MACROS</h3>
-              <p className="review-text">The best fiber supplement I've tried. Keeps me full until dinner and mixes effortlessly into my morning smoothie.</p>
-            </div>
+            {[
+              {
+                title: "FINALLY STOPPED MY 4 PM SNACKING",
+                quote: "Blends smoothly into chilled water without chalky lumps. One glass at 3:30 PM keeps me full until dinner and my mornings feel effortless.",
+                name: "Rohan Kulkarni",
+                city: "Pune",
+                flavor: "Zesty Orange",
+              },
+              {
+                title: "REPLACED MY EVENING DESSERT CRAVING",
+                quote: "Tastes crisp and fruity with zero sugar. My evening bloating disappeared within the first two weeks of staying consistent.",
+                name: "Priya Menon",
+                city: "Mumbai",
+                flavor: "Sweet Strawberry",
+              },
+              {
+                title: "BLENDS INVISIBLY IN OATS & ROTIS",
+                quote: "Zero sweeteners or smell. Each sealed 5.5g sachet is ultra-clean compared to loose shop isabgol and mixes seamlessly into breakfast.",
+                name: "Nandini Shah",
+                city: "Ahmedabad",
+                flavor: "Plain 100%",
+              },
+            ].map((rev) => (
+              <div key={rev.name} className="review-card">
+                <div className="stars">★★★★★</div>
+                <h3 className="review-title">{rev.title}</h3>
+                <p className="review-text">{rev.quote}</p>
+                <div style={{ marginTop: '14px', fontSize: '0.84rem', fontWeight: 800, color: '#2D114D' }}>
+                  {rev.name} · {rev.city}
+                </div>
+                <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#059669', marginTop: '3px' }}>
+                  ✓ Verified Buyer ({rev.flavor})
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -1009,8 +1099,12 @@ export default function Home() {
           {/* Editorial Portrait Column */}
           <div className="guarantee-mascot-col">
             <img
-              src="/guarantee_portrait.jpg"
+              src="/guarantee_portrait.webp"
               alt="Smiling Fibervita customer holding a glass of citrus prebiotic fibre drink"
+              width={896}
+              height={1200}
+              loading="lazy"
+              decoding="async"
               className="guarantee-mascot-img"
             />
           </div>
@@ -1021,7 +1115,7 @@ export default function Home() {
       <footer className="massive-footer">
         <div className="footer-social-section">
           <div className="footer-social-label">
-            <span>Join Our Pre-Launch Community</span>
+            <span>Join the Daily Gut Wellness Community</span>
             <span className="footer-social-handle">@fibervita.in</span>
           </div>
           <div className="footer-social-icons">

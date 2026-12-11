@@ -216,12 +216,18 @@ export default function CartDrawer() {
     totalItems === 0
       ? SUBSCRIPTIONS_ENABLED
         ? 'Free Express Shipping • Save 15% with Monthly'
-        : 'Free Express Shipping on all orders • Code FIRST100 for ₹100 OFF'
-      : totalItems === 1
-        ? 'Free Shipping unlocked • Add 1 more box for ₹150 OFF (DUO150)'
-        : totalItems === 2
-          ? 'Combo unlocked: Apply DUO150 (₹150 OFF) or add 1 for ₹300 OFF'
-          : 'Max savings unlocked: Apply GUT300 for ₹300 OFF';
+        : 'Free Express Shipping · Instant ₹100–₹300 OFF auto-applied in bag'
+      : activeOffer
+        ? totalItems === 1
+          ? `✓ ${activeOffer.code} (-₹${offerDiscount}) applied · Add 1 box for ₹150 OFF`
+          : totalItems === 2
+            ? `✓ ${activeOffer.code} (-₹${offerDiscount}) applied · Add 1 box for ₹300 OFF`
+            : `✓ ${activeOffer.code} (-₹${offerDiscount}) + Free Express Shipping applied!`
+        : totalItems === 1
+          ? 'Free Shipping unlocked · Code FIRST100 gives ₹100 OFF'
+          : totalItems === 2
+            ? 'Free Shipping unlocked · Code DUO150 gives ₹150 OFF'
+            : 'Free Shipping unlocked · Code GUT300 gives ₹300 OFF';
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', justifyContent: 'flex-end' }}>

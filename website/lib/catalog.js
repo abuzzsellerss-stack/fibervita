@@ -67,3 +67,26 @@ export function getSubscribedUnitPrice(price) {
   return Math.round(price * (1 - SUBSCRIPTION_DISCOUNT_RATE));
 }
 
+export function getBestOfferForQty(offers = PROMO_OFFERS, qty = 1) {
+  const safeQty = Math.max(0, Number(qty) || 0);
+  if (!Array.isArray(offers) || offers.length === 0 || safeQty === 0) return null;
+
+  return offers
+    .filter((offer) => safeQty >= Number(offer.minQty || 1))
+    .sort((a, b) => {
+      const diff = Number(b.discountAmount || 0) - Number(a.discountAmount || 0);
+      return diff !== 0 ? diff : Number(b.minQty || 0) - Number(a.minQty || 0);
+    })[0] || null;
+}
+
+export function getNetPackPricing(unitPrice = 820, qty = 1, offers = PROMO_OFFERS) {
+  const safeQty = Math.max(1, Number(qty) || 1);
+  const mrpTotal = Number(unitPrice || 820) * safeQty;
+  const bestOffer = getBestOfferForQty(offers, safeQty);
+  const discountAmount = bestOffer ? Math.min(mrpTotal, Number(bestOffer.discountAmount || 0)) : 0;
+  const netTotal = Math.max(0, mrpTotal - discountAmount);
+  const perBox = Math.round(netTotal / safeQty);
+
+  return { mrpTotal, bestOffer, discountAmount, netTotal, perBox };
+}
+

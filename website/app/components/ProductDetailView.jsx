@@ -21,11 +21,11 @@ import {
 import ProductHeader from './ProductHeader';
 import ProductGallery from './ProductGallery';
 import PincodeChecker from './PincodeChecker';
-import { SUBSCRIPTIONS_ENABLED, useCart } from '../context/CartContext';
+import { SUBSCRIPTIONS_ENABLED, getNetPackPricing, useCart } from '../context/CartContext';
 import { getMetaSku, trackMetaEvent } from '../../lib/meta';
 
 export default function ProductDetailView({ product }) {
-  const { addToCart } = useCart();
+  const { addToCart, promoOffers } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [purchasePlan, setPurchasePlan] = useState(SUBSCRIPTIONS_ENABLED ? 'monthly' : 'one-time'); // 'monthly' | 'one-time'
   const [lifeTab, setLifeTab] = useState('day'); // 'day' | 'journey'
@@ -67,6 +67,12 @@ export default function ProductDetailView({ product }) {
   const softBg = product.themeBgLight || '#FFF4DD';
   const btnClass = product.btnClass || 'btn-primary';
   const totalPrice = unitPrice * quantity;
+  const isSubActive = SUBSCRIPTIONS_ENABLED && purchasePlan === 'monthly';
+  const singlePackPricing = getNetPackPricing(product.price, 1, promoOffers);
+  const qtyPricing = getNetPackPricing(unitPrice, quantity, promoOffers);
+  const displayTotal = isSubActive ? totalPrice : qtyPricing.netTotal;
+  const displayMrp = product.price * quantity;
+  const displaySavings = Math.max(0, displayMrp - displayTotal);
 
   const dayIcons = [
     <Sun key="sun" size={28} strokeWidth={2.5} />,
@@ -89,13 +95,13 @@ export default function ProductDetailView({ product }) {
           borderTop: 'none',
         }}
       >
-        <div className="marquee-content">
-          {Array.from({ length: 6 }).map((_, idx) => (
+        <div className="marquee-content" style={{ animationDuration: '32s' }}>
+          {[0, 1, 2, 3].map((idx) => (
             <React.Fragment key={idx}>
               <span className="marquee-item" style={{ fontSize: '1.35rem', padding: '0 28px' }}>
                 {product.marqueeText}
               </span>
-              <span className="marquee-item" style={{ fontSize: '1.35rem', padding: '0 10px' }}>
+              <span className="marquee-item" aria-hidden="true" style={{ fontSize: '1.35rem', padding: '0 10px' }}>
                 ✦
               </span>
             </React.Fragment>
@@ -285,16 +291,23 @@ export default function ProductDetailView({ product }) {
                   marginBottom: '20px',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '2.5rem', fontWeight: 900, color: '#2D114D', lineHeight: 1 }}>
-                    ₹{product.price}
+                    ₹{singlePackPricing.netTotal}
                   </span>
+                  {singlePackPricing.discountAmount > 0 && (
+                    <span style={{ fontSize: '1.15rem', textDecoration: 'line-through', color: '#78716C', fontWeight: 700 }}>
+                      ₹{product.price}
+                    </span>
+                  )}
                   <div>
                     <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#171717' }}>
-                      MRP (Incl. of all taxes)
+                      {singlePackPricing.bestOffer
+                        ? `Code ${singlePackPricing.bestOffer.code} auto-applied (-₹${singlePackPricing.discountAmount})`
+                        : 'MRP (Incl. of all taxes)'}
                     </div>
                     <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#065F46' }}>
-                      ₹{(product.price / 30).toFixed(0)} per daily sachet
+                      ₹{Math.round(singlePackPricing.netTotal / 30)} per daily sachet
                     </div>
                   </div>
                 </div>
@@ -328,11 +341,15 @@ export default function ProductDetailView({ product }) {
                 </div>
                 <div className="pdp-pack-grid">
                   {[
-                    { qty: 1, title: '1 Box', sub: '30-Day Starter', tag: 'STANDARD' },
-                    { qty: 2, title: '2 Boxes', sub: '60-Day Reset', tag: 'POPULAR' },
-                    { qty: 3, title: '3 Boxes', sub: '90-Day Habit', tag: 'FAMILY PACK' },
+                    { qty: 1, title: '1 Box', sub: '30-Day Starter', tag: 'STARTER' },
+                    { qty: 2, title: '2 Boxes', sub: '60-Day Reset', tag: 'POPULAR · ₹150 OFF' },
+                    { qty: 3, title: '3 Boxes', sub: '90-Day Habit', tag: 'BEST VALUE · ₹300 OFF' },
                   ].map((pack) => {
                     const active = quantity === pack.qty;
+                    const packPricing = getNetPackPricing(unitPrice, pack.qty, promoOffers);
+                    const packNet = isSubActive ? unitPrice * pack.qty : packPricing.netTotal;
+                    const packMrp = product.price * pack.qty;
+                    const packSave = packMrp - packNet;
                     return (
                       <button
                         key={pack.qty}
@@ -351,7 +368,7 @@ export default function ProductDetailView({ product }) {
                         <span
                           style={{
                             display: 'inline-block',
-                            fontSize: '0.68rem',
+                            fontSize: '0.66rem',
                             fontWeight: 900,
                             background: active ? '#2D114D' : '#171717',
                             color: active ? '#FFA107' : '#FFFFFF',
@@ -367,14 +384,21 @@ export default function ProductDetailView({ product }) {
                         <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#4A3A2C' }}>
                           {pack.sub}
                         </div>
-                        <div style={{ fontWeight: 900, fontSize: '0.98rem', color: '#2D114D', marginTop: '4px' }}>
-                          ₹{unitPrice * pack.qty}
-                          {SUBSCRIPTIONS_ENABLED && purchasePlan === 'monthly' && (
-                            <span style={{ fontSize: '0.72rem', textDecoration: 'line-through', color: '#78716C', marginLeft: '5px', fontWeight: 600 }}>
-                              ₹{product.price * pack.qty}
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px', flexWrap: 'wrap', marginTop: '4px' }}>
+                          <span style={{ fontWeight: 900, fontSize: '1.02rem', color: '#2D114D' }}>
+                            ₹{packNet}
+                          </span>
+                          {packSave > 0 && (
+                            <span style={{ fontSize: '0.72rem', textDecoration: 'line-through', color: '#78716C', fontWeight: 600 }}>
+                              ₹{packMrp}
                             </span>
                           )}
                         </div>
+                        {packSave > 0 && (
+                          <div style={{ fontSize: '0.69rem', fontWeight: 800, color: '#059669', marginTop: '2px' }}>
+                            ₹{Math.round(packNet / pack.qty)}/box · Save ₹{packSave}
+                          </div>
+                        )}
                       </button>
                     );
                   })}
@@ -519,7 +543,8 @@ export default function ProductDetailView({ product }) {
                     padding: '14px 24px',
                   }}
                 >
-                  ADD TO BAG • ₹{totalPrice}
+                  ADD TO BAG • ₹{displayTotal}
+                  {displaySavings > 0 ? ` (SAVE ₹${displaySavings})` : ''}
                 </button>
               </div>
 
@@ -1300,14 +1325,16 @@ export default function ProductDetailView({ product }) {
               className="btn btn-strawberry btn-huge"
               style={{ display: 'inline-block' }}
             >
-              Add To Bag — ₹{totalPrice}
+              Add To Bag — ₹{displayTotal}
             </button>
           </div>
 
           <div className="guarantee-mascot-col">
             <img
-              src="/guarantee_portrait.jpg"
+              src="/guarantee_portrait.webp"
               alt="Smiling Fibervita customer holding a glass of citrus prebiotic fibre drink"
+              loading="lazy"
+              decoding="async"
               className="guarantee-mascot-img"
             />
           </div>
@@ -1412,7 +1439,14 @@ export default function ProductDetailView({ product }) {
           <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#4A3A2C', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {product.shortName}
           </div>
-          <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#2D114D' }}>₹{totalPrice}</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+            <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#2D114D' }}>₹{displayTotal}</span>
+            {displaySavings > 0 && (
+              <span style={{ fontSize: '0.76rem', textDecoration: 'line-through', color: '#78716C', fontWeight: 700 }}>
+                ₹{displayMrp}
+              </span>
+            )}
+          </div>
         </div>
         <button
           type="button"
@@ -1420,7 +1454,7 @@ export default function ProductDetailView({ product }) {
           className={`btn ${btnClass}`}
           style={{ padding: '10px 16px', fontSize: '0.86rem', whiteSpace: 'nowrap', flexShrink: 0 }}
         >
-          ADD TO BAG • ₹{totalPrice}
+          ADD TO BAG • ₹{displayTotal}
         </button>
       </div>
     </div>

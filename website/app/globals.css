@@ -1,5 +1,5 @@
 :root {
-  --font-serif: var(--font-fraunces), 'Fraunces', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-serif: var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-hand: var(--font-caveat), 'Caveat', cursive, sans-serif;
   
@@ -67,8 +67,8 @@ a {
 
 /* Animations */
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 @keyframes spin {
@@ -424,14 +424,23 @@ a {
 }
 .marquee-content {
   display: flex;
-  animation: marquee 15s linear infinite;
+  align-items: center;
+  width: max-content;
+  flex-shrink: 0;
+  will-change: transform;
+  animation: marquee 22s linear infinite;
+}
+.marquee-wrapper:hover .marquee-content {
+  animation-play-state: paused;
 }
 .marquee-item {
   font-family: var(--font-serif);
   font-weight: 800;
   font-size: 1.9rem;
+  line-height: 1.15;
   padding: 0 40px;
   letter-spacing: 0.02em;
+  flex-shrink: 0;
 }
 
 /* ==============================================================================
@@ -454,7 +463,7 @@ a {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: url('/hero/hero_bg_heritage.jpg');
+  background-image: url('/hero/hero_bg_heritage.webp');
   background-size: cover;
   background-position: center;
   opacity: 0.9;
@@ -677,20 +686,29 @@ a {
 .hero-podium-wrap {
   position: relative;
   width: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #DFC8AC;
   border: 4px solid #171717;
   box-shadow: 10px 10px 0px #2D114D;
 }
 
-.hero-podium-desktop-only {
+.hero-podium-picture {
   display: block;
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-podium-desktop-only {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
 .hero-podium-mobile-only {
+  position: absolute;
+  inset: 0;
   display: none;
-  aspect-ratio: 3 / 4;
 }
 
 .hero-podium-artwork {
@@ -699,6 +717,41 @@ a {
   object-fit: cover;
   display: block;
   user-select: none;
+}
+
+.hero-offer-strip {
+  margin-top: 16px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 7px 12px;
+  background: #FFF4DD;
+  border: 2.5px solid #171717;
+  box-shadow: 3px 3px 0px #171717;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #2D114D;
+}
+
+.hero-offer-code {
+  background: #2D114D;
+  color: #FFA107;
+  padding: 2px 7px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.hotspot-pill-mob {
+  background: #FAF7F2;
+  color: #171717;
+  border: 2.5px solid #171717;
+  box-shadow: 3px 3px 0px #171717;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 /* Interactive Clickable Pedestal Hotspots */
@@ -817,7 +870,7 @@ a {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding: 24px 16px 36px;
+    padding: 18px 16px 32px;
     width: 100%;
     min-height: auto;
     overflow: hidden;
@@ -829,13 +882,53 @@ a {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
     overflow: visible !important;
   }
-  
-  /* 1. Dedicated 3:4 Mobile Separate Podium Showcase */
-  .hero-modular-stage-viewport {
+
+  /* 1. Headline, benefit & CTA appear first above the fold on mobile */
+  .hero-modular-text-col {
     order: 1;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 4px;
+  }
+  .hero-modular-eyebrow {
+    margin: 0 auto 10px;
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    text-align: center;
+  }
+  .hero-modular-h1 {
+    font-size: clamp(2.15rem, 9.2vw, 2.75rem);
+    line-height: 1.08;
+    text-align: center;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .hero-modular-body {
+    font-size: 0.94rem;
+    line-height: 1.48;
+    text-align: left;
+    max-width: 420px;
+    margin: 0 auto 16px;
+    padding: 10px 13px;
+  }
+  .hero-offer-strip {
+    justify-content: center;
+    margin-top: 12px;
+    font-size: 0.76rem;
+    padding: 6px 10px;
+  }
+
+  /* 2. Dedicated 3:4 Mobile Separate Podium Showcase */
+  .hero-modular-stage-viewport {
+    order: 2;
     width: 100%;
     max-width: 390px;
     height: auto;
@@ -845,45 +938,16 @@ a {
     overflow: visible !important;
   }
 
+  .hero-podium-wrap {
+    aspect-ratio: 3 / 4;
+  }
+
   .hero-podium-desktop-only {
     display: none;
   }
 
   .hero-podium-mobile-only {
     display: block;
-  }
-  
-  /* 2. Text Column (Centered directly below the 3D stage) */
-  .hero-modular-text-col {
-    order: 2;
-    width: 100%;
-    max-width: 500px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 0 8px;
-  }
-  .hero-modular-eyebrow {
-    margin: 0 auto 12px;
-    font-size: 0.82rem;
-    padding: 6px 14px;
-    text-align: center;
-  }
-  .hero-modular-h1 {
-    font-size: 2.6rem;
-    line-height: 1.1;
-    text-align: center;
-    width: 100%;
-  }
-  .hero-modular-body {
-    font-size: 0.96rem;
-    line-height: 1.5;
-    text-align: left;
-    max-width: 420px;
-    margin: 12px auto 22px;
-    padding: 12px 14px;
   }
   .hero-modular-ctas {
     display: flex;
@@ -1155,6 +1219,77 @@ a {
 .featured-logos .logo-img:hover {
   filter: grayscale(0%) opacity(1);
   transform: scale(1.1);
+}
+
+.trio-bundle-card {
+  margin-top: 32px;
+  background: #FFF4DD;
+  border: 4px solid #171717;
+  box-shadow: 8px 8px 0px #FFA107;
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: 220px 1fr auto;
+  align-items: center;
+  gap: 24px;
+  color: #171717;
+}
+
+.trio-bundle-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 3px solid #171717;
+  background: #FAF7F2;
+  display: block;
+}
+
+.marketplace-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: #FFFFFF;
+  border: 2.5px solid #171717;
+  box-shadow: 4px 4px 0px #171717;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #171717;
+  letter-spacing: 0.01em;
+}
+
+.nutrition-flavor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.nutrition-flavor-tab {
+  padding: 7px 14px;
+  border: 2.5px solid #171717;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: #FAF7F2;
+  color: #171717;
+  transition: transform 0.12s ease;
+}
+
+.nutrition-flavor-tab.is-active {
+  background: #2D114D;
+  color: #FFA107;
+  box-shadow: 3px 3px 0px #171717;
+}
+
+@media (max-width: 900px) {
+  .trio-bundle-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 20px 18px;
+    gap: 16px;
+  }
 }
 
 /* Why Section */
