@@ -3034,6 +3034,41 @@ a {
   padding: 24px;
 }
 
+.admin-tax-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  border: 3px solid #171717;
+  background: #FFFFFF;
+}
+
+.admin-tax-table thead th {
+  background: #2D114D;
+  color: #FFA107;
+  text-align: left;
+  font-weight: 900;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  border-bottom: 3px solid #171717;
+  border-right: 1.5px solid #4A2575;
+  white-space: nowrap;
+}
+
+.admin-tax-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1.5px solid #E5E7EB;
+  border-right: 1px solid #EFECE6;
+  color: #171717;
+  font-weight: 600;
+  vertical-align: top;
+}
+
+.admin-tax-table tbody tr:nth-child(even) {
+  background: #FAF7F2;
+}
+
 @media (max-width: 960px) {
   .admin-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

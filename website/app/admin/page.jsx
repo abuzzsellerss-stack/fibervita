@@ -3,8 +3,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import ProductHeader from '../components/ProductHeader';
+import AdminTaxationPanel from '../components/AdminTaxationPanel';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import {
+  computeOrderTaxBreakup,
+  getCurrentIstMonthKey,
+  SELLER_GST_PROFILE,
+} from '../../lib/gst';
 import {
   ShieldCheck,
   RefreshCw,
@@ -26,6 +32,7 @@ import {
   LogOut,
   X,
   Truck,
+  Receipt,
 } from 'lucide-react';
 
 const ORDER_STATUSES = [
@@ -90,6 +97,9 @@ export default function AdminPage() {
   const [orderDrafts, setOrderDrafts] = useState({});
   const [productDrafts, setProductDrafts] = useState({});
   const [invoiceOrder, setInvoiceOrder] = useState(null);
+  const [taxMonth, setTaxMonth] = useState(() => getCurrentIstMonthKey());
+  const [taxReport, setTaxReport] = useState(null);
+  const [taxLoading, setTaxLoading] = useState(false);
 
   const [newOffer, setNewOffer] = useState({
     code: '',
@@ -144,6 +154,26 @@ export default function AdminPage() {
     }
   }, []);
 
+  const loadTaxReport = useCallback(async (monthKey) => {
+    setTaxLoading(true);
+    try {
+      const target = monthKey || getCurrentIstMonthKey();
+      const res = await fetch(`/api/admin/taxation?month=${encodeURIComponent(target)}`, {
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (res.ok && json?.ok) {
+        setTaxReport(json.report);
+      } else {
+        showToast(json?.error || 'Failed to load GST taxation report', false);
+      }
+    } catch {
+      showToast('Network error loading GST report', false);
+    } finally {
+      setTaxLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!isAuthHydrated) return;
     if (user?.isAdmin) {
@@ -152,6 +182,13 @@ export default function AdminPage() {
       setLoading(false);
     }
   }, [isAuthHydrated, user, loadOverview]);
+
+  useEffect(() => {
+    if (!isAuthHydrated || !user?.isAdmin) return;
+    if (activeTab === 'taxation') {
+      loadTaxReport(taxMonth);
+    }
+  }, [isAuthHydrated, user, activeTab, taxMonth, loadTaxReport]);
 
   const handleSaveOrder = async (orderId) => {
     const draft = orderDrafts[orderId];
@@ -453,7 +490,10 @@ export default function AdminPage() {
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
                 <button
                   type="button"
-                  onClick={loadOverview}
+                  onClick={() => {
+                    loadOverview();
+                    if (activeTab === 'taxation') loadTaxReport(taxMonth);
+                  }}
                   className="btn btn-yellow"
                   style={{ fontSize: '0.84rem', padding: '10px 16px', gap: '6px' }}
                 >
@@ -533,6 +573,7 @@ export default function AdminPage() {
               {[
                 { id: 'overview', label: 'OVERVIEW', icon: <TrendingUp size={16} /> },
                 { id: 'orders', label: `ORDERS (${data.orders.length})`, icon: <Package size={16} /> },
+                { id: 'taxation', label: 'TAXATION & GST', icon: <Receipt size={16} /> },
                 { id: 'subscriptions', label: `SUBSCRIPTIONS (${data.subscriptions.length})`, icon: <RefreshCw size={16} /> },
                 { id: 'catalog', label: 'PRODUCTS & OFFERS', icon: <Tag size={16} /> },
                 { id: 'customers', label: `CUSTOMERS (${data.customers.length})`, icon: <Users size={16} /> },
@@ -865,6 +906,18 @@ export default function AdminPage() {
                   </div>
                 )}
               </section>
+            )}
+
+            {/* TAB 2B: TAXATION & MONTHLY GST FILING */}
+            {activeTab === 'taxation' && (
+              <AdminTaxationPanel
+                report={taxReport}
+                loading={taxLoading}
+                selectedMonth={taxMonth}
+                onSelectMonth={(nextMonth) => setTaxMonth(nextMonth)}
+                ordersMap={new Map(data.orders.map((o) => [o.id, o]))}
+                onOpenInvoice={(ord) => setInvoiceOrder(ord)}
+              />
             )}
 
             {/* TAB 3: SUBSCRIPTIONS */}
@@ -1255,54 +1308,91 @@ export default function AdminPage() {
         )}
       </main>
 
-      {/* Printable Invoice Modal */}
-      {invoiceOrder && (
-        <div className="admin-modal-backdrop" onClick={() => setInvoiceOrder(null)}>
-          <div className="admin-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '3px solid #171717', paddingBottom: '12px', marginBottom: '16px' }}>
-              <div>
-                <div style={{ fontWeight: 900, fontSize: '0.74rem', color: '#FF0055' }}>FIBERVITA • ORDER INVOICE</div>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', fontWeight: 900, margin: 0 }}>
-                  #{invoiceOrder.id}
-                </h3>
-              </div>
-              <button type="button" onClick={() => setInvoiceOrder(null)} className="account-action-btn" aria-label="Close invoice">
-                <X size={16} />
-              </button>
-            </div>
-
-            <div style={{ fontSize: '0.88rem', lineHeight: 1.55, marginBottom: '16px' }}>
-              <div><strong>Customer:</strong> {invoiceOrder.customerName}</div>
-              <div><strong>Phone:</strong> {invoiceOrder.customerPhone || '—'}</div>
-              <div><strong>Address:</strong> {invoiceOrder.shippingDetails?.address || '—'}</div>
-              <div><strong>Date:</strong> {formatDate(invoiceOrder.createdAt)} • <strong>Status:</strong> {invoiceOrder.status}</div>
-              {invoiceOrder.trackingNote && (
-                <div><strong>Tracking Note:</strong> {invoiceOrder.trackingNote}</div>
-              )}
-            </div>
-
-            <div style={{ borderTop: '2px dashed #171717', borderBottom: '2px dashed #171717', padding: '10px 0', marginBottom: '14px' }}>
-              {invoiceOrder.items.map((item, idx) => (
-                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '0.9rem', padding: '4px 0' }}>
-                  <span>{item.name} × {item.quantity}</span>
-                  <span>₹{item.unitPaid * item.quantity}</span>
+      {/* Printable Tax Invoice Modal */}
+      {invoiceOrder && (() => {
+        const taxInfo = computeOrderTaxBreakup(invoiceOrder);
+        return (
+          <div className="admin-modal-backdrop" onClick={() => setInvoiceOrder(null)}>
+            <div className="admin-modal-card" onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '3px solid #171717', paddingBottom: '12px', marginBottom: '14px' }}>
+                <div>
+                  <div style={{ fontWeight: 900, fontSize: '0.74rem', color: '#FF0055' }}>
+                    {SELLER_GST_PROFILE.legalName} · TAX INVOICE
+                  </div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', fontWeight: 900, margin: 0 }}>
+                    #{invoiceOrder.id}
+                  </h3>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#2D114D' }}>
+                    GSTIN: {SELLER_GST_PROFILE.gstin} · HSN: {SELLER_GST_PROFILE.hsnCode}
+                  </div>
                 </div>
-              ))}
-            </div>
+                <button type="button" onClick={() => setInvoiceOrder(null)} className="account-action-btn" aria-label="Close invoice">
+                  <X size={16} />
+                </button>
+              </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 900, fontSize: '1.15rem', marginBottom: '18px' }}>
-              <span>TOTAL ({invoiceOrder.paymentMethod.toUpperCase()})</span>
-              <span style={{ color: '#2D114D' }}>₹{invoiceOrder.finalTotal}</span>
-            </div>
+              <div style={{ fontSize: '0.86rem', lineHeight: 1.55, marginBottom: '14px' }}>
+                <div><strong>Customer:</strong> {invoiceOrder.customerName}</div>
+                <div><strong>Phone:</strong> {invoiceOrder.customerPhone || '—'}</div>
+                <div><strong>Address:</strong> {invoiceOrder.shippingDetails?.address || '—'}</div>
+                <div><strong>Place of Supply:</strong> {taxInfo.placeOfSupply} ({taxInfo.supplyType})</div>
+                <div><strong>Date (IST):</strong> {taxInfo.istDate} • <strong>Status:</strong> {invoiceOrder.status}</div>
+                {invoiceOrder.trackingNote && (
+                  <div><strong>Tracking Note:</strong> {invoiceOrder.trackingNote}</div>
+                )}
+              </div>
 
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button type="button" onClick={() => window.print()} className="btn btn-primary" style={{ gap: '6px' }}>
-                <Printer size={16} /> PRINT / SAVE PDF
-              </button>
+              <div style={{ borderTop: '2px dashed #171717', borderBottom: '2px dashed #171717', padding: '10px 0', marginBottom: '12px' }}>
+                {invoiceOrder.items.map((item, idx) => (
+                  <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '0.9rem', padding: '4px 0' }}>
+                    <span>{item.name} × {item.quantity} (HSN {SELLER_GST_PROFILE.hsnCode})</span>
+                    <span>₹{(Number(item.unitPaid || 0) * Number(item.quantity || 1)).toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ background: '#FAF7F2', border: '2px solid #171717', padding: '10px 12px', marginBottom: '14px', fontSize: '0.82rem', fontWeight: 700 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
+                  <span>Taxable Value (Excl. 5% GST)</span>
+                  <span>₹{taxInfo.taxableValue.toFixed(2)}</span>
+                </div>
+                {taxInfo.isIntraState ? (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
+                      <span>CGST (2.5%)</span>
+                      <span>₹{taxInfo.cgst.toFixed(2)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
+                      <span>SGST (2.5%)</span>
+                      <span>₹{taxInfo.sgst.toFixed(2)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
+                    <span>IGST (5.0%)</span>
+                    <span>₹{taxInfo.igst.toFixed(2)}</span>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #D6D3D1', paddingTop: '4px', marginTop: '4px', fontWeight: 900, color: '#2D114D' }}>
+                  <span>Total Tax (GST 5%)</span>
+                  <span>₹{taxInfo.totalTax.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 900, fontSize: '1.15rem', marginBottom: '18px' }}>
+                <span>GRAND TOTAL ({invoiceOrder.paymentMethod.toUpperCase()})</span>
+                <span style={{ color: '#2D114D' }}>₹{invoiceOrder.finalTotal}</span>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button type="button" onClick={() => window.print()} className="btn btn-primary" style={{ gap: '6px' }}>
+                  <Printer size={16} /> PRINT / SAVE PDF
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
