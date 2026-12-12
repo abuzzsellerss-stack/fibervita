@@ -883,7 +883,6 @@ export default function ProductDetailView({ product }) {
                     color: accentColor,
                     lineHeight: 1,
                     marginBottom: '12px',
-                    textShadow: '2px 2px 0px #171717',
                   }}
                 >
                   {s.num}

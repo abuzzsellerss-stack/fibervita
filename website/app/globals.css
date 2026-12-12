@@ -546,13 +546,13 @@ a {
   line-height: 1.03;
   margin: 0 0 22px 0;
   letter-spacing: -1px;
-  text-shadow: 4px 4px 0px var(--accent-yellow);
+  text-shadow: none;
   text-transform: none !important;
 }
 
 .hero-modular-h1-accent {
   color: var(--accent-orange);
-  text-shadow: 4px 4px 0px #171717;
+  text-shadow: none;
   font-style: normal;
 }
 
@@ -1014,7 +1014,7 @@ a {
 
 .section-plum .section-title {
   color: var(--text-light);
-  text-shadow: 4px 4px 0px var(--accent-orange);
+  text-shadow: none;
 }
 
 .section-dark {
@@ -1027,12 +1027,12 @@ a {
   text-align: center;
   margin-bottom: 80px;
   color: var(--bg-plum);
-  text-shadow: 4px 4px 0px var(--accent-orange);
+  text-shadow: none;
 }
 
 .section-dark .section-title {
   color: #fff;
-  text-shadow: 4px 4px 0px var(--accent-strawberry);
+  text-shadow: none;
 }
 
 .product-card {
@@ -1372,10 +1372,10 @@ a {
   padding: 40px 20px;
 }
 .stars {
-  color: var(--accent-yellow);
+  color: #E88B00;
   font-size: 2.5rem;
   margin-bottom: 16px;
-  text-shadow: 2px 2px 0px #000;
+  text-shadow: none;
   letter-spacing: 5px;
 }
 .review-title {

@@ -308,8 +308,7 @@ export default function Home() {
 
             <h1 className="hero-modular-h1">
               Natural Gut <br />
-              Wellness, <br />
-              <span className="hero-modular-h1-accent">No Nonsense.</span>
+              <span className="hero-modular-h1-accent">Wellness.</span>
             </h1>
 
             <p className="hero-modular-body">
@@ -704,7 +703,7 @@ export default function Home() {
               EVERYDAY ROUTINE HACKS
             </span>
           </div>
-          <h2 className="section-title" style={{ color: 'var(--bg-plum)', textShadow: '4px 4px 0px var(--accent-yellow)', marginBottom: '52px' }}>Stealth Health</h2>
+          <h2 className="section-title" style={{ color: 'var(--bg-plum)', marginBottom: '52px' }}>Stealth Health</h2>
           <div className="grid-3">
             <div className="brutalist-card" style={{ background: '#FAF7F2', color: '#171717', border: '4px solid #171717', boxShadow: '8px 8px 0px #2D114D' }}>
               <span style={{ display: 'inline-block', background: '#2D114D', color: '#FFA107', fontWeight: 900, fontSize: '0.72rem', letterSpacing: '0.06em', padding: '4px 10px', border: '2px solid #171717', marginBottom: '14px' }}>
@@ -991,9 +990,9 @@ export default function Home() {
           <div style={{ position: 'relative', display: 'inline-block', marginBottom: '20px' }}>
             <h2 className="subscribe-title">Subscribe & Save!</h2>
             {/* White sparkles */}
-            <div style={{ position: 'absolute', top: '-10px', left: '-50px', fontSize: '3rem', color: '#fff', transform: 'rotate(-20deg)', zIndex: 1, textShadow: '2px 2px 0 #000' }}>✦</div>
-            <div style={{ position: 'absolute', top: '10px', right: '-40px', fontSize: '2rem', color: '#fff', transform: 'rotate(15deg)', zIndex: 1, textShadow: '2px 2px 0 #000' }}>✦</div>
-            <div style={{ position: 'absolute', bottom: '-10px', left: '40%', fontSize: '2rem', color: '#fff', transform: 'rotate(45deg)', zIndex: 1, textShadow: '2px 2px 0 #000' }}>✦</div>
+            <div style={{ position: 'absolute', top: '-10px', left: '-50px', fontSize: '3rem', color: '#fff', transform: 'rotate(-20deg)', zIndex: 1 }}>✦</div>
+            <div style={{ position: 'absolute', top: '10px', right: '-40px', fontSize: '2rem', color: '#fff', transform: 'rotate(15deg)', zIndex: 1 }}>✦</div>
+            <div style={{ position: 'absolute', bottom: '-10px', left: '40%', fontSize: '2rem', color: '#fff', transform: 'rotate(45deg)', zIndex: 1 }}>✦</div>
           </div>
           
           <p style={{ fontSize: '1.25rem', fontWeight: '500', maxWidth: '800px', margin: '0 auto 80px', lineHeight: 1.5 }}>
@@ -1059,7 +1058,7 @@ export default function Home() {
                   </div>
                 </div>
                 {/* zzz */}
-                <div style={{ position: 'absolute', top: '10px', right: '15%', fontFamily: "var(--font-serif)", fontWeight: 800, fontSize: '2rem', color: '#fff', textShadow: '2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000', transform: 'rotate(15deg)', zIndex: 2 }}>
+                <div style={{ position: 'absolute', top: '10px', right: '15%', fontFamily: "var(--font-serif)", fontWeight: 800, fontSize: '2rem', color: '#171717', transform: 'rotate(15deg)', zIndex: 2 }}>
                   z<span style={{ fontSize: '1.2rem', position: 'relative', top: '-10px' }}>z</span><span style={{ fontSize: '0.8rem', position: 'relative', top: '-20px' }}>z</span>
                 </div>
               </div>
