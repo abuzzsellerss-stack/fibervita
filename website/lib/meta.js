@@ -5,6 +5,12 @@ export const META_PIXEL_ID = String(process.env.NEXT_PUBLIC_META_PIXEL_ID || '')
   .replace(/\D/g, '')
   .trim();
 
+export const GA_MEASUREMENT_ID = String(
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
+    process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ||
+    ''
+).trim();
+
 const META_GOOGLE_CATEGORY =
   'Health & Beauty > Health Care > Fitness & Nutrition > Vitamins & Supplements';
 
@@ -117,11 +123,54 @@ export function buildMetaCatalogItems(dbProducts = []) {
   });
 }
 
+const META_TO_GA4_EVENT = {
+  ViewContent: 'view_item',
+  AddToCart: 'add_to_cart',
+  InitiateCheckout: 'begin_checkout',
+  Purchase: 'purchase',
+};
+
+function trackGa4Mirror(eventName, params = {}, eventId = '') {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+  const gaEvent = META_TO_GA4_EVENT[eventName];
+  if (!gaEvent) return;
+
+  try {
+    const rawContents = Array.isArray(params.contents) ? params.contents : [];
+    const fallbackIds = Array.isArray(params.content_ids) ? params.content_ids : [];
+    const gaItems =
+      rawContents.length > 0
+        ? rawContents.map((c) => ({
+            item_id: c.id,
+            item_name: params.content_name || c.id,
+            price: Number(c.item_price || params.value || 820),
+            quantity: Math.max(1, Number(c.quantity) || 1),
+          }))
+        : fallbackIds.map((id) => ({
+            item_id: id,
+            item_name: params.content_name || id,
+            price: Number(params.value || 820),
+            quantity: Math.max(1, Number(params.num_items) || 1),
+          }));
+
+    window.gtag('event', gaEvent, {
+      currency: params.currency || 'INR',
+      value: Number(params.value || 0),
+      ...(gaEvent === 'purchase' && eventId ? { transaction_id: String(eventId) } : {}),
+      ...(gaItems.length > 0 ? { items: gaItems } : {}),
+    });
+  } catch (err) {
+    console.warn('GA4 event skipped:', err);
+  }
+}
+
 /**
- * Safely fire a Meta Pixel standard event when NEXT_PUBLIC_META_PIXEL_ID is active in the browser.
+ * Safely fire a Meta Pixel standard event and mirror to GA4 when configured in the browser.
  */
 export function trackMetaEvent(eventName, params = {}, eventId = '') {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  if (typeof window === 'undefined') return;
+  trackGa4Mirror(eventName, params, eventId);
+  if (typeof window.fbq !== 'function') return;
   try {
     if (eventId) {
       window.fbq('track', eventName, params, { eventID: String(eventId) });

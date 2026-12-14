@@ -3,9 +3,9 @@ import JsonLd from './components/JsonLd';
 import { buildPageMetadata, buildHomeJsonLd } from '../lib/seo';
 
 export const metadata = buildPageMetadata({
-  title: 'FIBERVITA | 100% Natural Prebiotic Psyllium Husk Sachets',
+  title: 'FIBERVITA India | Prebiotic Psyllium Husk Sachets (2026)',
   description:
-    'Daily digestive wellness with ultra-refined prebiotic psyllium husk fibre sachets. Zero added sugar, zero lumps — available in Zesty Orange, Sweet Strawberry, and Plain 100%.',
+    'Plant-based prebiotic psyllium husk (isabgol) sachets by Satu Pharmtech LLP, India. 0g added sugar, zero lumps — Orange, Strawberry & Plain (₹820/30).',
   path: '/',
   keywords: [
     'FIBERVITA',

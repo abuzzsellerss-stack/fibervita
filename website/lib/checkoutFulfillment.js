@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { getDb, listProducts, listPromoOffers } from './db';
 import { getSubscribedUnitPrice } from './catalog';
 import { createShiprocketOrder, isShiprocketConfigured } from './shiprocket';
+import { sendMetaCapiPurchase } from './metaCapi';
 
 function addDaysIso(days) {
   const d = new Date();
@@ -227,6 +228,17 @@ export function confirmCompletedOrder(
   }
 
   return db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+}
+
+/**
+ * Idempotently dispatches a server-side Meta CAPI Purchase event for a confirmed order.
+ */
+export async function sendMetaCapiPurchaseIfReady(orderId) {
+  if (!orderId) return null;
+  const db = getDb();
+  const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  if (!order || !['PAID', 'COD'].includes(order.payment_status)) return null;
+  return sendMetaCapiPurchase(order, db);
 }
 
 /**

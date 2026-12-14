@@ -4,6 +4,7 @@ import { fetchPgOrderExtended, verifyCashfreeWebhookSignature } from '../../../.
 import {
   confirmCompletedOrder,
   extractCashfreeShipping,
+  sendMetaCapiPurchaseIfReady,
   syncCashfreeSubscriptionStatus,
   syncOrderToShiprocketIfReady,
 } from '../../../../lib/checkoutFulfillment';
@@ -38,7 +39,10 @@ export async function POST(request) {
           isCod,
           cashfreeShipping,
         });
-        await syncOrderToShiprocketIfReady(orderId);
+        await Promise.allSettled([
+          syncOrderToShiprocketIfReady(orderId),
+          sendMetaCapiPurchaseIfReady(orderId),
+        ]);
       }
     } else if (
       eventType === 'PAYMENT_FAILED_WEBHOOK' ||

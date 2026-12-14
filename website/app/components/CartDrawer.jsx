@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import PincodeChecker from './PincodeChecker';
 import { getMetaSku, trackMetaEvent, trackMetaPurchase } from '../../lib/meta';
+import { getStoredAttribution } from '../../lib/attribution';
 
 export default function CartDrawer() {
   const {
@@ -103,6 +104,7 @@ export default function CartDrawer() {
           offerCode: activeOffer?.code || '',
           shippingDetails: { ...shippingPayload, phone: phoneDigits },
           forceStandardPg,
+          attribution: getStoredAttribution(),
         }),
       });
       const data = await res.json();

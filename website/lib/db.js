@@ -184,6 +184,8 @@ export function getDb() {
   ensureColumn(db, 'orders', 'shiprocket_tracking_url', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'orders', 'shiprocket_status', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'orders', 'shiprocket_scans_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(db, 'orders', 'attribution_json', "TEXT NOT NULL DEFAULT '{}'");
+  ensureColumn(db, 'orders', 'capi_purchase_sent_at', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'subscriptions', 'cashfree_subscription_id', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'subscriptions', 'cashfree_plan_id', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'subscriptions', 'auth_status', "TEXT NOT NULL DEFAULT 'ACTIVE'");

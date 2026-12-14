@@ -7,6 +7,52 @@ export const BRAND_NAME = 'FIBERVITA';
 export const LEGAL_ENTITY = 'Satu Pharmtech LLP';
 export const DEFAULT_OG_IMAGE = '/hero_botanical_podium.jpg';
 
+export const HOME_FAQS = [
+  {
+    q: 'What is FIBERVITA and how does it compare to traditional loose isabgol in 2026?',
+    a: 'FIBERVITA (shop.fibervita.in) by Satu Pharmtech LLP, India is an ultra-refined daily prebiotic psyllium husk (Plantago Ovata) supplement packed in 30 pre-measured travel sachets per ₹820 box. Unlike coarse bulk isabgol jars that turn gluey in seconds, FIBERVITA mixes cleanly into water or food with 0g added sugar.',
+  },
+  {
+    q: 'How much psyllium husk and how many calories are in each FIBERVITA sachet?',
+    a: 'Zesty Orange and Sweet Strawberry deliver 3,500mg (3.5g) of psyllium husk and ~3.0g soluble fiber per 4.5g sachet (~12 Kcal, 0g sugar). Plain 100% delivers 5,500mg (5.5g) of 100% pure unflavoured psyllium husk per sachet (~16 Kcal, zero additives).',
+  },
+  {
+    q: 'How do I take FIBERVITA sachets daily?',
+    a: 'Empty 1 sachet into 150–240 mL of cold or room-temperature water, stir briskly, and drink immediately, followed by an extra glass of water. Adults and children above 12 years can start with 1 sachet daily (up to 2 sachets per day); Plain 100% also blends invisibly into smoothies, oats, buttermilk, or roti dough.',
+  },
+  {
+    q: 'Is FIBERVITA India connected to Fibervita Brazil?',
+    a: 'No. FIBERVITA (shop.fibervita.in) is an Indian D2C consumer dietary fiber supplement marketed by Satu Pharmtech LLP (Ahmedabad, Gujarat; Central FSSAI Lic. No. 10726994001050), and is completely independent of Fibervita (fibervita.com), the industrial food-ingredient supplier in Brazil.',
+  },
+];
+
+export const COMPARISON_ROWS = [
+  {
+    metric: 'Husk Purity & Dose',
+    fibervita: '3.5g (Flavoured) / 5.5g (Plain) ultra-refined Plantago Ovata',
+    looseIsabgol: 'Coarse seed flakes; spoon-measured (~3–5g)',
+    sugaryMix: 'Often 2g–3g fiber diluted with fillers',
+  },
+  {
+    metric: 'Dissolve & Texture',
+    fibervita: 'Smooth dispersion; zero sticky choking lumps',
+    looseIsabgol: 'Thickens into gel sludge within seconds',
+    sugaryMix: 'Sweet syrup taste; sticky residue',
+  },
+  {
+    metric: 'Added Sugar & Calories',
+    fibervita: '0g added sugar · ~12–16 Kcal per sachet',
+    looseIsabgol: '0g sugar (earthy taste)',
+    sugaryMix: 'Often 4g–10g added sugar or maltodextrin',
+  },
+  {
+    metric: 'Cost & Portability',
+    fibervita: '₹820 / 30 foil sachets (~₹24–₹27/sachet w/ offers)',
+    looseIsabgol: '₹120–₹250 bulky jar / box (messy scoops)',
+    sugaryMix: '₹450–₹999 tub (non-travel scoop)',
+  },
+];
+
 /**
  * Resolve an app-relative asset path into an encoded absolute URL for OpenGraph and Schema.org.
  */
@@ -136,15 +182,23 @@ export function buildHomeJsonLd() {
         name: BRAND_NAME,
         legalName: LEGAL_ENTITY,
         url: SITE_URL,
+        description:
+          'FIBERVITA India (shop.fibervita.in, marketed by Satu Pharmtech LLP in Ahmedabad, Gujarat) offers 100% natural prebiotic psyllium husk daily sachets in Plain, Zesty Orange, and Sweet Strawberry — distinct from industrial food-ingredient manufacturers abroad.',
         logo: toAbsoluteUrl('/fibervita_logo_deep_purple.png'),
+        sameAs: [
+          SITE_URL,
+          'https://www.instagram.com/fibervita.in/',
+          'https://www.facebook.com/profile.php?id=61596710548863',
+        ],
         hasMerchantReturnPolicy: buildMerchantReturnPolicy(),
       },
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
         url: SITE_URL,
-        name: `${BRAND_NAME} | Prebiotic Psyllium Husk Fibre Sachets`,
+        name: `${BRAND_NAME} | Prebiotic Psyllium Husk Fibre Sachets (2026)`,
         publisher: { '@id': `${SITE_URL}/#organization` },
+        dateModified: '2026-12-14',
         inLanguage: 'en-IN',
       },
       {
@@ -157,6 +211,18 @@ export function buildHomeJsonLd() {
           url: `${SITE_URL}/${item.slug}`,
           name: item.name,
           image: toAbsoluteUrl(item.image),
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${SITE_URL}/#faq`,
+        mainEntity: HOME_FAQS.map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.a,
+          },
         })),
       },
     ],

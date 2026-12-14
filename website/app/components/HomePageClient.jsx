@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'fram
 import { Activity, Heart, TrendingDown, Plane, IndianRupee, Timer, Crown, Moon, Menu, X, ShoppingBag, User } from 'lucide-react';
 import { SUBSCRIPTIONS_ENABLED, getNetPackPricing, useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { COMPARISON_ROWS, HOME_FAQS } from '../../lib/seo';
 
 // Deterministic pseudo-random helper so SSR and client hydration produce identical markup
 const seededRatio = (seed) => {
@@ -683,7 +684,7 @@ export default function Home() {
           <img src="/science.webp" alt="Science Background" width={1024} height={1024} loading="lazy" decoding="async" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0, opacity: 0.35, mixBlendMode: 'multiply' }} />
           <div style={{ position: 'relative', zIndex: 1 }}>
           <h2 className="stat-title" style={{ color: 'var(--accent-yellow)' }}>
-            ONLY<br/>15G
+            ONLY{' '}<br/>15G
           </h2>
           <p style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '24px', color: '#FAF7F2' }}>
             THE AVERAGE ADULT BARELY SCRAPES TOGETHER 15G OF FIBER A DAY.
@@ -930,6 +931,58 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 2026 AEO Buyer's Comparison & Direct-Answer FAQ */}
+      <section className="aeo-guide-section">
+        <div className="container">
+          <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+            <span className="admin-pill-badge" style={{ background: '#FFF4DD', color: '#2D114D', marginBottom: '10px' }}>
+              2026 INDIA FIBER BUYER GUIDE
+            </span>
+            <h2 className="section-title" style={{ color: '#2D114D', marginBottom: '12px' }}>
+              How does FIBERVITA compare to regular isabgol in 2026?
+            </h2>
+            <p className="aeo-direct-lead">
+              <strong>FIBERVITA</strong> (<strong>shop.fibervita.in</strong>, marketed by Satu Pharmtech LLP, India) delivers ultra-refined{' '}
+              <em>Plantago Ovata</em> psyllium husk in 30 pre-measured sachets per ₹820 box (~₹24–₹27/sachet with offers), dissolving smoothly with 0g added sugar and zero sticky lumps.
+            </p>
+          </div>
+
+          <div className="aeo-table-card">
+            <div className="admin-tax-table-wrap">
+              <table className="admin-tax-table">
+                <thead>
+                  <tr>
+                    <th>Comparison Metric</th>
+                    <th>FIBERVITA Sachets (2026)</th>
+                    <th>Traditional Loose Isabgol</th>
+                    <th>Sugary Fiber Mixes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPARISON_ROWS.map((row) => (
+                    <tr key={row.metric}>
+                      <td><strong>{row.metric}</strong></td>
+                      <td><strong>{row.fibervita}</strong></td>
+                      <td>{row.looseIsabgol}</td>
+                      <td>{row.sugaryMix}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="aeo-faq-grid">
+            {HOME_FAQS.map((faq) => (
+              <article key={faq.q} className="aeo-faq-card">
+                <h2>{faq.q}</h2>
+                <p>{faq.a}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="reviews-section">
         <h2 className="section-title">TONS OF 5 STAR REVIEWS!</h2>
         <div className="container">
@@ -1083,8 +1136,8 @@ export default function Home() {
           <div className="guarantee-text-col">
             <h3 className="guarantee-eyebrow">Guaranteed</h3>
             <h2 className="massive-title">
-              100% Satisfied.<br/>
-              Or Your Money<br/>
+              100% Satisfied.{' '}<br/>
+              Or Your Money{' '}<br/>
               Back.
             </h2>
             <p className="guarantee-desc">

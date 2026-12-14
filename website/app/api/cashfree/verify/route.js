@@ -11,6 +11,7 @@ import {
 import {
   confirmCompletedOrder,
   extractCashfreeShipping,
+  sendMetaCapiPurchaseIfReady,
   syncCashfreeSubscriptionStatus,
   syncOrderToShiprocketIfReady,
 } from '../../../../lib/checkoutFulfillment';
@@ -42,6 +43,10 @@ export async function POST(request) {
       const linkedOrder = db
         .prepare('SELECT id, final_total, items_json, payment_status, status FROM orders WHERE cashfree_order_id = ?')
         .get(subscriptionId);
+
+      if (linkedOrder && ['ACTIVE', 'AUTHENTICATED', 'BANK_APPROVAL_PENDING'].includes(cfStatus)) {
+        await sendMetaCapiPurchaseIfReady(linkedOrder.id);
+      }
 
       return NextResponse.json({
         ok: true,
@@ -78,7 +83,10 @@ export async function POST(request) {
         isCod,
         cashfreeShipping,
       });
-      await syncOrderToShiprocketIfReady(orderId);
+      await Promise.allSettled([
+        syncOrderToShiprocketIfReady(orderId),
+        sendMetaCapiPurchaseIfReady(orderId),
+      ]);
       const savedShipping = JSON.parse(updated?.shipping_json || '{}');
 
       return NextResponse.json({

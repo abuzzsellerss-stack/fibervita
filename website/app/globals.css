@@ -720,7 +720,7 @@ a {
 }
 
 .hero-offer-strip {
-  margin-top: 16px;
+  margin-top: 12px;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -870,7 +870,7 @@ a {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding: 18px 16px 32px;
+    padding: 12px 16px 24px;
     width: 100%;
     min-height: auto;
     overflow: hidden;
@@ -3151,6 +3151,72 @@ a {
   .admin-tax-table thead th,
   .admin-tax-table tbody td {
     padding: 8px 9px;
+  }
+}
+
+.aeo-guide-section {
+  padding: 72px 0;
+  background: #FAF7F2;
+  border-bottom: var(--border-thick);
+}
+
+.aeo-direct-lead {
+  max-width: 780px;
+  margin: 0 auto;
+  font-size: 1.04rem;
+  line-height: 1.6;
+  font-weight: 600;
+  color: #4A3A2C;
+}
+
+.aeo-table-card {
+  background: #FFFFFF;
+  border: 4px solid #171717;
+  box-shadow: 8px 8px 0px #171717;
+  padding: 16px;
+  margin-bottom: 32px;
+}
+
+.aeo-faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.aeo-faq-card {
+  background: #FFFFFF;
+  border: 3px solid #171717;
+  box-shadow: 5px 5px 0px #2D114D;
+  padding: 20px;
+}
+
+.aeo-faq-card h2 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #2D114D;
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+
+.aeo-faq-card p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #171717;
+  font-weight: 600;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .aeo-guide-section {
+    padding: 48px 0;
+  }
+  .aeo-faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aeo-table-card {
+    padding: 10px;
+    box-shadow: 5px 5px 0px #171717;
   }
 }
 

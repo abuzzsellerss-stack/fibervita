@@ -15,6 +15,7 @@ import {
   calculateServerOrderPricing,
   normalizeIndianPhone,
 } from '../../../../lib/checkoutFulfillment';
+import { buildServerOrderAttribution } from '../../../../lib/metaCapi';
 
 export async function POST(request) {
   try {
@@ -82,6 +83,7 @@ export async function POST(request) {
       phone,
       ...(address ? { address } : {}),
     };
+    const attributionJson = JSON.stringify(buildServerOrderAttribution(body?.attribution, request));
 
     if (!pricing.hasSubscription) {
       const useOcc = !forceStandardPg;
@@ -94,8 +96,8 @@ export async function POST(request) {
       db.prepare(
         `INSERT INTO orders (
            id, user_id, guest_name, guest_phone, items_json, mrp_subtotal, discount_total, final_total,
-           payment_method, payment_status, cashfree_order_id, status, shipping_json, created_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?)`
+           payment_method, payment_status, cashfree_order_id, status, shipping_json, attribution_json, created_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?)`
       ).run(
         orderId,
         user ? user.id : null,
@@ -109,6 +111,7 @@ export async function POST(request) {
         orderId,
         useOcc ? 'Awaiting 1-Click Checkout' : 'Awaiting Online Payment',
         JSON.stringify(cleanShipping),
+        attributionJson,
         now
       );
 
@@ -176,8 +179,8 @@ export async function POST(request) {
     db.prepare(
       `INSERT INTO orders (
          id, user_id, guest_name, guest_phone, items_json, mrp_subtotal, discount_total, final_total,
-         payment_method, payment_status, cashfree_order_id, payment_session_id, status, shipping_json, created_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'cashfree_subscription', 'PENDING', ?, ?, 'Awaiting AutoPay Mandate', ?, ?)`
+         payment_method, payment_status, cashfree_order_id, payment_session_id, status, shipping_json, attribution_json, created_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'cashfree_subscription', 'PENDING', ?, ?, 'Awaiting AutoPay Mandate', ?, ?, ?)`
     ).run(
       orderId,
       user ? user.id : null,
@@ -190,6 +193,7 @@ export async function POST(request) {
       subscriptionId,
       cfSub.subscription_session_id || '',
       JSON.stringify(cleanShipping),
+      attributionJson,
       now
     );
 
