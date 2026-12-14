@@ -2744,12 +2744,14 @@ a {
    ================================================================ */
 
 .admin-shell {
+  width: 100%;
   max-width: 1220px;
   margin: 0 auto;
   padding: 28px 20px 72px;
   display: flex;
   flex-direction: column;
   gap: 22px;
+  overflow-x: clip;
 }
 
 .admin-guard-card {
@@ -2791,6 +2793,7 @@ a {
 .admin-pill-badge {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   border: 2px solid #171717;
   padding: 3px 9px;
   font-size: 0.72rem;
@@ -2820,6 +2823,8 @@ a {
   border: 4px solid #171717;
   box-shadow: 6px 6px 0px #171717;
   padding: 18px 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .admin-kpi-label {
@@ -2862,6 +2867,8 @@ a {
   border: 4px solid #171717;
   box-shadow: 6px 6px 0px #171717;
   padding: 22px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .admin-panel-head {
@@ -3034,6 +3041,31 @@ a {
   padding: 24px;
 }
 
+.admin-tax-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-tax-hero-title {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 900;
+  margin: 4px 0 2px;
+  color: #171717;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.admin-tax-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+}
+
 .admin-tax-table {
   width: 100%;
   border-collapse: collapse;
@@ -3074,19 +3106,51 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .admin-two-col {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 560px) {
+  .admin-shell {
+    padding: 18px 12px 60px;
+  }
   .admin-kpi-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-kpi-val {
+    font-size: 1.6rem;
   }
   .admin-header-card {
     padding: 20px 16px;
   }
   .admin-panel {
-    padding: 16px;
+    padding: 14px;
+    box-shadow: 4px 4px 0px #171717;
+  }
+  .admin-panel-head h2 {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .admin-tax-hero-title {
+    font-size: 1.25rem;
+  }
+  .admin-search-box {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .admin-select {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+  .admin-tax-table {
+    font-size: 0.78rem;
+  }
+  .admin-tax-table thead th,
+  .admin-tax-table tbody td {
+    padding: 8px 9px;
   }
 }
 

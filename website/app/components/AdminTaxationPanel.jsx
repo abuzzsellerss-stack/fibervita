@@ -87,11 +87,11 @@ export default function AdminTaxationPanel({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0, width: '100%' }}>
       {/* Statutory Header & Filing Toolbar */}
       <section className="admin-panel" style={{ background: '#FFF4DD' }}>
         <div className="admin-item-top" style={{ alignItems: 'center' }}>
-          <div>
+          <div style={{ minWidth: 0, flex: '1 1 320px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
               <span className="admin-pill-badge" style={{ background: '#2D114D', color: '#FFA107' }}>
                 <ShieldCheck size={12} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
@@ -104,7 +104,7 @@ export default function AdminTaxationPanel({
                 HSN {seller.hsnCode} @ {seller.gstRatePercent}% GST (Inclusive)
               </span>
             </div>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.65rem', fontWeight: 900, margin: '4px 0 2px', color: '#171717' }}>
+            <h2 className="admin-tax-hero-title">
               Monthly GST Return &amp; Taxation Report — {formatMonthLabel(report?.month || selectedMonth)}
             </h2>
             <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#4A3A2C' }}>
@@ -112,7 +112,7 @@ export default function AdminTaxationPanel({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="admin-tax-toolbar">
             <select
               aria-label="Select GST filing month"
               value={selectedMonth}
@@ -212,7 +212,7 @@ export default function AdminTaxationPanel({
                 <span className="admin-pill-badge" style={{ background: '#FFF4DD' }}>CA READY</span>
               </div>
 
-              <div className="nutrition-table-wrap" style={{ overflowX: 'auto' }}>
+              <div className="admin-tax-table-wrap">
                 <table className="admin-tax-table">
                   <thead>
                     <tr>
@@ -249,7 +249,7 @@ export default function AdminTaxationPanel({
                 <span className="admin-pill-badge" style={{ background: '#ECFDF5', color: '#065F46' }}>HSN {seller.hsnCode}</span>
               </div>
 
-              <div style={{ overflowX: 'auto' }}>
+              <div className="admin-tax-table-wrap">
                 <table className="admin-tax-table">
                   <thead>
                     <tr>
@@ -284,7 +284,7 @@ export default function AdminTaxationPanel({
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {report.skuBreakdown.map((sku) => (
-                      <div key={sku.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700 }}>
+                      <div key={sku.id} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px', fontSize: '0.82rem', fontWeight: 700 }}>
                         <span>{sku.name} ({sku.qty} boxes)</span>
                         <span>Taxable {fmtInr(sku.taxableValue)} · GST {fmtInr(sku.totalTax)}</span>
                       </div>
@@ -309,7 +309,7 @@ export default function AdminTaxationPanel({
                 No confirmed taxable orders recorded for {formatMonthLabel(report?.month || selectedMonth)}.
               </p>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
+              <div className="admin-tax-table-wrap">
                 <table className="admin-tax-table">
                   <thead>
                     <tr>
@@ -363,8 +363,8 @@ export default function AdminTaxationPanel({
                 </h2>
               </div>
 
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                <div className="admin-search-box" style={{ minWidth: '220px' }}>
+              <div className="admin-tax-toolbar">
+                <div className="admin-search-box">
                   <input
                     type="text"
                     placeholder="Filter Order ID, State or Buyer..."
@@ -390,7 +390,7 @@ export default function AdminTaxationPanel({
                 No taxable orders match this filter in {formatMonthLabel(report?.month || selectedMonth)}.
               </p>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
+              <div className="admin-tax-table-wrap">
                 <table className="admin-tax-table">
                   <thead>
                     <tr>
