@@ -343,3 +343,102 @@ export function buildProductJsonLd(product) {
   };
 }
 
+/**
+ * Build CollectionPage, ItemList, and BreadcrumbList JSON-LD for the /guides hub.
+ */
+export function buildGuidesHubJsonLd(guides = []) {
+  const hubUrl = `${SITE_URL}/guides`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Fiber & Gut Guides', item: hubUrl },
+        ],
+      },
+      {
+        '@type': 'CollectionPage',
+        '@id': `${hubUrl}#collection`,
+        url: hubUrl,
+        name: 'FIBERVITA Psyllium Husk & Daily Gut Health Guides (2026)',
+        description:
+          'Evidence-backed buyer comparisons, mixing techniques, daily sachet dosage ratios, and timing schedules for Plantago Ovata psyllium husk in India.',
+        inLanguage: 'en-IN',
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${hubUrl}#list`,
+        name: 'FIBERVITA Daily Fiber Guides',
+        itemListElement: guides.map((guide, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${SITE_URL}/guides/${guide.slug}`,
+          name: guide.h1,
+          image: toAbsoluteUrl(guide.heroImage),
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * Build Article, BreadcrumbList, and FAQPage JSON-LD for a /guides/[slug] route.
+ */
+export function buildGuideArticleJsonLd(guide) {
+  const guideUrl = `${SITE_URL}/guides/${guide.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: guide.h1, item: guideUrl },
+        ],
+      },
+      {
+        '@type': 'Article',
+        '@id': `${guideUrl}#article`,
+        mainEntityOfPage: guideUrl,
+        headline: guide.h1,
+        description: guide.metaDescription,
+        image: toAbsoluteUrl(guide.heroImage),
+        datePublished: guide.datePublished || '2026-12-14',
+        dateModified: guide.dateModified || '2026-12-14',
+        inLanguage: 'en-IN',
+        author: {
+          '@type': 'Organization',
+          name: LEGAL_ENTITY,
+          url: SITE_URL,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: BRAND_NAME,
+          url: SITE_URL,
+          logo: {
+            '@type': 'ImageObject',
+            url: toAbsoluteUrl('/fibervita_logo_deep_purple.png'),
+          },
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${guideUrl}#faq`,
+        mainEntity: guide.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.a,
+          },
+        })),
+      },
+    ],
+  };
+}
+
+

@@ -6,6 +6,7 @@ import { Activity, Heart, TrendingDown, Plane, IndianRupee, Timer, Crown, Moon, 
 import { SUBSCRIPTIONS_ENABLED, getNetPackPricing, useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { COMPARISON_ROWS, HOME_FAQS } from '../../lib/seo';
+import { FooterGuidesNav } from './SiteFooter';
 
 // Deterministic pseudo-random helper so SSR and client hydration produce identical markup
 const seededRatio = (seed) => {
@@ -204,6 +205,7 @@ export default function Home() {
           <a href="#products">SHOP</a>
           <a href="#why-fiber">SCIENCE</a>
           <a href="#recipes">HACKS</a>
+          <Link href="/guides">GUIDES</Link>
           <Link href="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#2D114D' }}>
             <User size={16} strokeWidth={2.5} />
             <span>{user ? user.name.split(' ')[0].toUpperCase() : 'LOGIN'}</span>
@@ -273,6 +275,7 @@ export default function Home() {
             <Link href="/plain" onClick={() => setMenuOpen(false)}>PURE PLAIN</Link>
             <a href="#why-fiber" onClick={() => setMenuOpen(false)}>SCIENCE</a>
             <a href="#recipes" onClick={() => setMenuOpen(false)}>HACKS</a>
+            <Link href="/guides" onClick={() => setMenuOpen(false)}>FIBER GUIDES</Link>
             <Link href="/login" onClick={() => setMenuOpen(false)} style={{ color: '#2D114D' }}>
               {user ? `MY ACCOUNT (${user.name.split(' ')[0].toUpperCase()})` : 'LOGIN / MY ACCOUNT'}
             </Link>
@@ -1233,6 +1236,8 @@ export default function Home() {
             </a>
           </div>
         </div>
+
+        <FooterGuidesNav />
 
         <div className="footer-top-row">
           <div className="footer-line-1">

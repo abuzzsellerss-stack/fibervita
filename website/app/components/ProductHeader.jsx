@@ -6,7 +6,7 @@ import { ShoppingBag, Menu, X, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 
-export default function ProductHeader({ currentSlug = '' }) {
+export default function ProductHeader({ currentSlug = '', isGuidePage = false }) {
   const { totalItems, setIsCartOpen } = useCart();
   const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,8 +56,18 @@ export default function ProductHeader({ currentSlug = '' }) {
           >
             PLAIN
           </Link>
-          <a href="#daily-life">LIFE IMPACT</a>
-          <a href="#reviews">REVIEWS</a>
+          <Link
+            href="/guides"
+            style={
+              currentSlug === 'guides'
+                ? { borderBottom: '3px solid var(--accent-plum)', color: 'var(--bg-plum)' }
+                : undefined
+            }
+          >
+            GUIDES
+          </Link>
+          {!isGuidePage && <a href="#daily-life">LIFE IMPACT</a>}
+          {!isGuidePage && <a href="#reviews">REVIEWS</a>}
           <Link href="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#2D114D' }}>
             <User size={15} strokeWidth={2.5} />
             <span>{accountLabel}</span>
@@ -111,7 +121,11 @@ export default function ProductHeader({ currentSlug = '' }) {
             </span>
           </button>
 
-          <a href="#buy-box" className="btn btn-strawberry nav-cta pdp-hide-mobile-cta" style={{ whiteSpace: 'nowrap' }}>
+          <a
+            href={isGuidePage ? '/#products' : '#buy-box'}
+            className="btn btn-strawberry nav-cta pdp-hide-mobile-cta"
+            style={{ whiteSpace: 'nowrap' }}
+          >
             ORDER NOW
           </a>
 
@@ -141,9 +155,14 @@ export default function ProductHeader({ currentSlug = '' }) {
             <Link href="/orange" onClick={() => setMenuOpen(false)}>ZESTY ORANGE</Link>
             <Link href="/strawberry" onClick={() => setMenuOpen(false)}>SWEET STRAWBERRY</Link>
             <Link href="/plain" onClick={() => setMenuOpen(false)}>PLAIN 100%</Link>
-            <a href="#daily-life" onClick={() => setMenuOpen(false)}>DAILY LIFE IMPACT</a>
-            <a href="#nutrition" onClick={() => setMenuOpen(false)}>NUTRITION &amp; SPECS</a>
-            <a href="#reviews" onClick={() => setMenuOpen(false)}>REVIEWS</a>
+            <Link href="/guides" onClick={() => setMenuOpen(false)}>FIBER GUIDES</Link>
+            {!isGuidePage && (
+              <>
+                <a href="#daily-life" onClick={() => setMenuOpen(false)}>DAILY LIFE IMPACT</a>
+                <a href="#nutrition" onClick={() => setMenuOpen(false)}>NUTRITION &amp; SPECS</a>
+                <a href="#reviews" onClick={() => setMenuOpen(false)}>REVIEWS</a>
+              </>
+            )}
             <Link href="/login" onClick={() => setMenuOpen(false)} style={{ color: '#2D114D' }}>
               {user ? `MY ACCOUNT (${user.name.split(' ')[0].toUpperCase()})` : 'LOGIN / MY ACCOUNT'}
             </Link>

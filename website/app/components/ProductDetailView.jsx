@@ -21,6 +21,7 @@ import {
 import ProductHeader from './ProductHeader';
 import ProductGallery from './ProductGallery';
 import PincodeChecker from './PincodeChecker';
+import { FooterGuidesNav } from './SiteFooter';
 import { SUBSCRIPTIONS_ENABLED, getNetPackPricing, useCart } from '../context/CartContext';
 import { getMetaSku, trackMetaEvent } from '../../lib/meta';
 
@@ -1374,6 +1375,8 @@ export default function ProductDetailView({ product }) {
             </a>
           </div>
         </div>
+
+        <FooterGuidesNav />
 
         <div className="footer-top-row">
           <div className="footer-line-1">
