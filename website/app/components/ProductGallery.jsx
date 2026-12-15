@@ -377,10 +377,7 @@ export default function ProductGallery({
           })}
         </div>
 
-        {/* Top-Left Rotated Sticker Badge */}
-        <div className="pdp-gallery-sticker">{stickerText}</div>
-
-        {/* Top-Right Always-Available Zoom Trigger */}
+        {/* Top-Right Minimal Icon-Only Zoom Trigger */}
         <button
           type="button"
           onClick={(e) => {
@@ -390,8 +387,7 @@ export default function ProductGallery({
           aria-label="Open full-screen zoom"
           className="pdp-gallery-zoom-btn"
         >
-          <Maximize2 size={15} strokeWidth={2.6} />
-          <span>ZOOM</span>
+          <Maximize2 size={16} strokeWidth={2.5} />
         </button>
 
         {/* Left / Right Navigation Arrows */}
@@ -415,16 +411,14 @@ export default function ProductGallery({
             </button>
           </>
         )}
+      </div>
 
-        {/* Bottom Caption & Swipe/Zoom Hint */}
-        <div className="pdp-gallery-bottom-bar">
-          <span className="pdp-gallery-caption-pill">
-            {selectedIndex + 1}/{safeImages.length} • {activeCaption}
-          </span>
-          <span className="pdp-gallery-hint-pill pdp-hide-mobile-cta">
-            <ZoomIn size={13} /> HOVER OR CLICK TO ZOOM
-          </span>
-        </div>
+      {/* Clean Caption Below Frame (never covers image) */}
+      <div className="pdp-gallery-meta-row">
+        <span className="pdp-gallery-meta-count">
+          {selectedIndex + 1} / {safeImages.length}
+        </span>
+        <span className="pdp-gallery-meta-caption">{activeCaption}</span>
       </div>
 
       {/* Scrollable Thumbnails Row */}
@@ -456,7 +450,7 @@ export default function ProductGallery({
                   style={{
                     width: '100%',
                     height: '100%',
-                    objectFit: 'cover',
+                    objectFit: 'contain',
                     display: 'block',
                   }}
                 />

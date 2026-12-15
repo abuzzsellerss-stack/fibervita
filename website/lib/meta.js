@@ -29,6 +29,7 @@ const META_PRODUCT_EXTRAS = {
       '/products/orange/Image 4.jpg',
       '/products/orange/Image 5.jpg',
       '/products/orange/Image 6.jpg',
+      '/products/orange/Image 7.jpg',
     ],
   },
   strawberry: {
@@ -62,6 +63,7 @@ const META_PRODUCT_EXTRAS = {
       '/products/plain/Image 4.jpg',
       '/products/plain/Image 5.jpg',
       '/products/plain/Image 6.jpg',
+      '/products/plain/Image 7.jpg',
     ],
   },
 };
