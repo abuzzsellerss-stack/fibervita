@@ -7,7 +7,7 @@ export const metadata = buildPageMetadata({
   description:
     'Delicious Sweet Strawberry psyllium husk dietary fibre sachets (30 × 4.5g). 0g sugar, prebiotic gut nourishment, beats evening bloating & sweet cravings naturally.',
   path: '/strawberry',
-  image: '/products/strawberry/Image 1.jpg',
+  image: '/products/strawberry/Image 1.jpg?v=2',
   keywords: [
     'FIBERVITA Sweet Strawberry',
     'strawberry psyllium husk sachets',
@@ -35,15 +35,15 @@ const strawberryProduct = {
   themeBgLight: '#FFE6EE',
   btnClass: 'btn-strawberry',
   marqueeText: 'SWEET WILD STRAWBERRY • BYE-BYE BLOATING • ZERO SUGAR • 3.5G FIBER • PREBIOTIC MICROBIOME FUEL',
-  heroImage: '/products/strawberry/Image 1.jpg',
+  heroImage: '/products/strawberry/Image 1.jpg?v=2',
   gallery: [
-    '/products/strawberry/Image 1.webp',
-    '/products/strawberry/Image 2.webp',
-    '/products/strawberry/Image 3.webp',
-    '/products/strawberry/Image 4.webp',
-    '/products/strawberry/Image 5.webp',
-    '/products/strawberry/Image 6.webp',
-    '/products/strawberry/Image 7.webp',
+    '/products/strawberry/Image 1.webp?v=2',
+    '/products/strawberry/Image 2.webp?v=2',
+    '/products/strawberry/Image 3.webp?v=2',
+    '/products/strawberry/Image 4.webp?v=2',
+    '/products/strawberry/Image 5.webp?v=2',
+    '/products/strawberry/Image 6.webp?v=2',
+    '/products/strawberry/Image 7.webp?v=2',
   ],
   galleryCaptions: [
     'Box of 30 Sachets + Key Daily Fibre Benefits',

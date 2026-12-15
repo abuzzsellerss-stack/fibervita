@@ -7,7 +7,7 @@ export const metadata = buildPageMetadata({
   description:
     '100% Pure single-ingredient Plantago Ovata psyllium husk (30 × 5.5g sachets). Unflavored, zero additives, blends invisibly into smoothies, oats, roti dough & keto baking.',
   path: '/plain',
-  image: '/products/plain/Image 1.jpg',
+  image: '/products/plain/Image 1.jpg?v=2',
   keywords: [
     'FIBERVITA Plain 100%',
     'pure Plantago Ovata psyllium husk',
@@ -35,15 +35,15 @@ const plainProduct = {
   themeBgLight: '#FFF4DD',
   btnClass: 'btn-yellow',
   marqueeText: '100% SINGLE INGREDIENT • 5500MG PURE PSYLLIUM • ZERO ADDITIVES • INVISIBLE SMOOTHIE & BAKING BOOSTER',
-  heroImage: '/products/plain/Image 1.jpg',
+  heroImage: '/products/plain/Image 1.jpg?v=2',
   gallery: [
-    '/products/plain/Image 1.webp',
-    '/products/plain/Image 2.webp',
-    '/products/plain/Image 3.webp',
-    '/products/plain/Image 4.webp',
-    '/products/plain/Image 5.webp',
-    '/products/plain/Image 6.webp',
-    '/products/plain/Image 7.webp',
+    '/products/plain/Image 1.webp?v=2',
+    '/products/plain/Image 2.webp?v=2',
+    '/products/plain/Image 3.webp?v=2',
+    '/products/plain/Image 4.webp?v=2',
+    '/products/plain/Image 5.webp?v=2',
+    '/products/plain/Image 6.webp?v=2',
+    '/products/plain/Image 7.webp?v=2',
   ],
   galleryCaptions: [
     'Box of 30 Pure 5.5g Unflavoured Sachets',

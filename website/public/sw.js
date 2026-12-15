@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fibervita-shell-v1';
+const CACHE_NAME = 'fibervita-shell-v2';
 
 // Never cache API, auth, admin, or checkout routes to avoid stale cart/price/order state.
 const BYPASS_PREFIXES = ['/api/', '/admin', '/checkout', '/login'];

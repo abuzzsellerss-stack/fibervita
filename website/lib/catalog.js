@@ -7,7 +7,7 @@ export const CATALOG_PRODUCTS = [
     benefitTag: 'Curbs 3 PM cravings • Zero lumps',
     price: 820,
     sachets: '30 Sachets × 4.5g (135g)',
-    image: '/products/orange/Image 1.jpg',
+    image: '/products/orange/Image 1.jpg?v=2',
     accentColor: '#FF6A00',
   },
   {
@@ -18,7 +18,7 @@ export const CATALOG_PRODUCTS = [
     benefitTag: '0g sugar • Beats evening cravings',
     price: 820,
     sachets: '30 Sachets × 4.5g (135g)',
-    image: '/products/strawberry/Image 1.jpg',
+    image: '/products/strawberry/Image 1.jpg?v=2',
     accentColor: '#FF0055',
   },
   {
@@ -29,7 +29,7 @@ export const CATALOG_PRODUCTS = [
     benefitTag: '5.5g pure husk • Blends in food',
     price: 820,
     sachets: '30 Sachets × 5.5g (165g)',
-    image: '/products/plain/Image 1.jpg',
+    image: '/products/plain/Image 1.jpg?v=2',
     accentColor: '#FFA107',
   },
 ];

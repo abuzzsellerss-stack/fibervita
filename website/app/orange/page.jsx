@@ -7,7 +7,7 @@ export const metadata = buildPageMetadata({
   description:
     'Tangy Sun Orange psyllium husk dietary fibre sachets (30 × 4.5g). Zero added sugar, dissolves smoothly without lumps, crushes 3 PM cravings & improves daily digestion.',
   path: '/orange',
-  image: '/products/orange/Image 1.jpg',
+  image: '/products/orange/Image 1.jpg?v=2',
   keywords: [
     'FIBERVITA Zesty Orange',
     'orange psyllium husk sachets',
@@ -35,15 +35,15 @@ const orangeProduct = {
   themeBgLight: '#FFF4DD',
   btnClass: 'btn-primary',
   marqueeText: 'ZESTY SUN ORANGE • ZERO LUMPS • ZERO ADDED SUGAR • 30 TRAVEL SACHETS • CURBS 3 PM CRAVINGS',
-  heroImage: '/products/orange/Image 1.jpg',
+  heroImage: '/products/orange/Image 1.jpg?v=2',
   gallery: [
-    '/products/orange/Image 1.webp',
-    '/products/orange/Image 2.webp',
-    '/products/orange/Image 3.webp',
-    '/products/orange/Image 4.webp',
-    '/products/orange/Image 5.webp',
-    '/products/orange/Image 6.webp',
-    '/products/orange/Image 7.webp',
+    '/products/orange/Image 1.webp?v=2',
+    '/products/orange/Image 2.webp?v=2',
+    '/products/orange/Image 3.webp?v=2',
+    '/products/orange/Image 4.webp?v=2',
+    '/products/orange/Image 5.webp?v=2',
+    '/products/orange/Image 6.webp?v=2',
+    '/products/orange/Image 7.webp?v=2',
   ],
   galleryCaptions: [
     'Box of 30 Sachets + Key Daily Fibre Benefits',
