@@ -1,10 +1,12 @@
 import { CATALOG_PRODUCTS } from '../lib/catalog';
 import { GUIDES, GUIDE_MODIFIED_DATE } from '../lib/guides';
+import { POLICY_ROUTES, POLICY_UPDATED_DATE } from '../lib/policies';
 import { SITE_URL, toAbsoluteUrl, DEFAULT_OG_IMAGE } from '../lib/seo';
 
 export default function sitemap() {
   const now = new Date();
   const guideModified = new Date(GUIDE_MODIFIED_DATE);
+  const policyModified = new Date(POLICY_UPDATED_DATE);
 
   const productEntries = CATALOG_PRODUCTS.map((product) => ({
     url: `${SITE_URL}/${product.slug}`,
@@ -20,6 +22,13 @@ export default function sitemap() {
     changeFrequency: 'monthly',
     priority: 0.8,
     images: [toAbsoluteUrl(guide.heroImage)],
+  }));
+
+  const policyEntries = POLICY_ROUTES.map((policy) => ({
+    url: `${SITE_URL}${policy.path}`,
+    lastModified: policyModified,
+    changeFrequency: 'monthly',
+    priority: 0.5,
   }));
 
   return [
@@ -39,6 +48,7 @@ export default function sitemap() {
       images: [toAbsoluteUrl(DEFAULT_OG_IMAGE)],
     },
     ...guideEntries,
+    ...policyEntries,
   ];
 }
 

@@ -1,7 +1,19 @@
 import { SITE_URL } from '../lib/seo';
 
 const DISALLOWED_PATHS = ['/api/', '/admin', '/login', '/checkout/', '/coming-soon'];
-const ALLOWED_PATHS = ['/', '/orange', '/strawberry', '/plain', '/guides', '/api/meta-catalog'];
+const ALLOWED_PATHS = [
+  '/',
+  '/orange',
+  '/strawberry',
+  '/plain',
+  '/guides',
+  '/terms',
+  '/privacy-policy',
+  '/refund-policy',
+  '/shipping-policy',
+  '/contact',
+  '/api/meta-catalog',
+];
 const AI_BOT_AGENTS = [
   'OAI-SearchBot',
   'ChatGPT-User',

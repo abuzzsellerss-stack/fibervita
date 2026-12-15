@@ -3406,19 +3406,29 @@ a {
 /* ==============================================================================
    FOOTER GUIDES BAR & AEO / PROGRAMMATIC GUIDES (/guides & /guides/[slug])
    ============================================================================== */
-.footer-guides-bar {
+.footer-nav-stack {
+  max-width: 1120px;
+  margin: 0 auto 24px;
+  border-top: 1px solid rgba(250, 247, 242, 0.16);
+  border-bottom: 1px solid rgba(250, 247, 242, 0.16);
+}
+
+.footer-guides-bar,
+.footer-policies-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 8px 14px;
-  max-width: 1120px;
-  margin: 0 auto 24px;
-  padding: 14px 18px;
-  border-top: 1px solid rgba(250, 247, 242, 0.16);
-  border-bottom: 1px solid rgba(250, 247, 242, 0.16);
+  padding: 12px 18px;
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+.footer-policies-bar {
+  border-top: 1px solid rgba(250, 247, 242, 0.1);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .footer-guides-bar a {
@@ -3427,8 +3437,17 @@ a {
   transition: color 0.15s ease;
 }
 
-.footer-guides-bar a:hover {
+.footer-policies-bar a {
+  color: #FAF7F2;
+  text-decoration: none;
+  opacity: 0.88;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.footer-guides-bar a:hover,
+.footer-policies-bar a:hover {
   color: #FFA107;
+  opacity: 1;
   text-decoration: underline;
 }
 

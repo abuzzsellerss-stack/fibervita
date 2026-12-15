@@ -2,22 +2,33 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { POLICY_ROUTES } from '../../lib/policies';
 
 export function FooterGuidesNav() {
   return (
-    <nav className="footer-guides-bar" aria-label="Shop & Buyer Guides">
-      <Link href="/">Home</Link>
-      <span className="footer-divider">•</span>
-      <Link href="/orange">Zesty Orange</Link>
-      <span className="footer-divider">•</span>
-      <Link href="/strawberry">Sweet Strawberry</Link>
-      <span className="footer-divider">•</span>
-      <Link href="/plain">Plain 100%</Link>
-      <span className="footer-divider">•</span>
-      <Link href="/guides">Fiber &amp; Gut Guides</Link>
-      <span className="footer-divider">•</span>
-      <Link href="/guides/fibervita-vs-loose-isabgol">Sachets vs Loose Isabgol</Link>
-    </nav>
+    <div className="footer-nav-stack">
+      <nav className="footer-guides-bar" aria-label="Shop & Buyer Guides">
+        <Link href="/">Home</Link>
+        <span className="footer-divider">•</span>
+        <Link href="/orange">Zesty Orange</Link>
+        <span className="footer-divider">•</span>
+        <Link href="/strawberry">Sweet Strawberry</Link>
+        <span className="footer-divider">•</span>
+        <Link href="/plain">Plain 100%</Link>
+        <span className="footer-divider">•</span>
+        <Link href="/guides">Fiber &amp; Gut Guides</Link>
+        <span className="footer-divider">•</span>
+        <Link href="/guides/fibervita-vs-loose-isabgol">Sachets vs Loose Isabgol</Link>
+      </nav>
+      <nav className="footer-policies-bar" aria-label="Legal & Storefront Policies">
+        {POLICY_ROUTES.map((item, idx) => (
+          <React.Fragment key={item.key}>
+            {idx > 0 && <span className="footer-divider">•</span>}
+            <Link href={item.path}>{item.shortLabel}</Link>
+          </React.Fragment>
+        ))}
+      </nav>
+    </div>
   );
 }
 
