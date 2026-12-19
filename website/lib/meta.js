@@ -19,11 +19,13 @@ const META_GOOGLE_CATEGORY =
 const META_PRODUCT_EXTRAS = {
   orange: {
     sku: 'FV-ORANGE',
-    title: 'FIBERVITA Zesty Orange — 30 Prebiotic Psyllium Husk Sachets',
+    title:
+      'FIBERVITA Psyllium Husk Isabgol Sachets, Zesty Orange (30 × 4.5g, 135g) | Sugar-Free Prebiotic Daily Fibre Supplement',
     description:
-      'Daily plant-based prebiotic psyllium husk fibre sachets in tangy Sun Orange flavour (30 x 4.5g, 135g net). Zero added sugar, dissolves smoothly without lumps, helps curb afternoon cravings and supports daily digestive regularity.',
+      'Daily plant-based prebiotic psyllium husk (Isabgol) dietary fibre sachets in tangy Zesty Orange flavour (30 x 4.5g, 135g net). 0g added sugar, gluten-free, vegan — dissolves smoothly without lumps in cold water for effortless daily digestive regularity.',
     flavor: 'Zesty Orange',
     gtin: '8906216170051',
+    shippingWeight: '0.21 kg',
     gallery: [
       '/products/orange/Image 1.jpg?v=2',
       '/products/orange/Image 2.jpg?v=2',
@@ -36,11 +38,13 @@ const META_PRODUCT_EXTRAS = {
   },
   strawberry: {
     sku: 'FV-STRAWBERRY',
-    title: 'FIBERVITA Sweet Strawberry — 30 Prebiotic Psyllium Husk Sachets',
+    title:
+      'FIBERVITA Psyllium Husk Isabgol Sachets, Sweet Strawberry (30 × 4.5g, 135g) | Sugar-Free Prebiotic Daily Fibre Supplement',
     description:
-      'Delicious Sweet Strawberry prebiotic psyllium husk dietary fibre sachets (30 x 4.5g, 135g net). 0g sugar, feeds healthy gut bacteria, helps ease evening bloating and satisfies sweet cravings naturally (~12 Kcal per sachet).',
+      'Sweet Strawberry prebiotic psyllium husk (Isabgol) dietary fibre sachets (30 x 4.5g, 135g net). 0g added sugar, ~12 Kcal per sachet, gluten-free, vegan — mixes cleanly in chilled water to support daily gut wellness and digestive comfort.',
     flavor: 'Sweet Strawberry',
     gtin: '8906216170044',
+    shippingWeight: '0.21 kg',
     gallery: [
       '/products/strawberry/Image 1.jpg?v=2',
       '/products/strawberry/Image 2.jpg?v=2',
@@ -53,11 +57,13 @@ const META_PRODUCT_EXTRAS = {
   },
   plain: {
     sku: 'FV-PLAIN',
-    title: 'FIBERVITA Plain 100% Natural — 30 Pure Psyllium Husk Sachets',
+    title:
+      'FIBERVITA Pure Psyllium Husk Isabgol Sachets, Plain Unflavoured (30 × 5.5g, 165g) | 100% Natural Prebiotic Fibre Powder',
     description:
-      '100% pure single-ingredient Plantago Ovata psyllium husk powder (30 x 5.5g, 165g net). Unflavoured with zero additives or sweeteners — blends seamlessly into water, smoothies, buttermilk, oats, roti dough, and keto/gluten-free baking.',
+      '100% pure single-ingredient Plantago Ovata psyllium husk (Isabgol) powder sachets (30 x 5.5g, 165g net). Unflavoured, 0g added sugar, gluten-free, vegan — blends smoothly into water, buttermilk, smoothies, oats, roti dough, and keto baking.',
     flavor: 'Plain Unflavoured',
     gtin: '8906216170075',
+    shippingWeight: '0.24 kg',
     gallery: [
       '/products/plain/Image 1.jpg?v=2',
       '/products/plain/Image 2.jpg?v=2',
@@ -132,7 +138,7 @@ export function buildMetaCatalogItems(dbProducts = []) {
       productType: 'Digestive Health > Prebiotic Psyllium Husk',
       flavor: extras.flavor || base.shortTitle || key,
       size: '30 Sachets',
-      shippingWeight: '0.21 kg',
+      shippingWeight: extras.shippingWeight || '0.21 kg',
       inventory: Math.max(0, stock),
     };
   });
