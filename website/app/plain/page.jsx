@@ -3,9 +3,9 @@ import JsonLd from '../components/JsonLd';
 import { buildPageMetadata, buildProductJsonLd } from '../../lib/seo';
 
 export const metadata = buildPageMetadata({
-  title: 'FIBERVITA Plain 100% Natural | Pure Prebiotic Psyllium Husk Sachets',
+  title: 'FIBERVITA Plain 100% | Pure Psyllium Husk Isabgol Sachets',
   description:
-    '100% Pure single-ingredient Plantago Ovata psyllium husk (30 × 5.5g sachets). Unflavored, zero additives, blends invisibly into smoothies, oats, roti dough & keto baking.',
+    '100% pure unflavoured Plantago Ovata psyllium husk (isabgol) sachets (30 × 5.5g). Zero additives — blends into water, oats, smoothies, and roti dough.',
   path: '/plain',
   image: '/products/plain/Image 1.jpg?v=2',
   keywords: [

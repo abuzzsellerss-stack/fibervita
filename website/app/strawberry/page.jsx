@@ -3,9 +3,9 @@ import JsonLd from '../components/JsonLd';
 import { buildPageMetadata, buildProductJsonLd } from '../../lib/seo';
 
 export const metadata = buildPageMetadata({
-  title: 'FIBERVITA Sweet Strawberry | Daily Plant-Based Psyllium Husk Sachets',
+  title: 'FIBERVITA Sweet Strawberry | Psyllium Husk Isabgol Sachets',
   description:
-    'Delicious Sweet Strawberry psyllium husk dietary fibre sachets (30 × 4.5g). 0g sugar, prebiotic gut nourishment, beats evening bloating & sweet cravings naturally.',
+    'Sweet Strawberry psyllium husk (isabgol) sachets (30 × 4.5g). 0g added sugar, ~12 Kcal, mixes cleanly in cold water to support daily gut wellness.',
   path: '/strawberry',
   image: '/products/strawberry/Image 1.jpg?v=2',
   keywords: [

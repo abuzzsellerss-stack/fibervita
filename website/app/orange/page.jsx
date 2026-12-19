@@ -3,9 +3,9 @@ import JsonLd from '../components/JsonLd';
 import { buildPageMetadata, buildProductJsonLd } from '../../lib/seo';
 
 export const metadata = buildPageMetadata({
-  title: 'FIBERVITA Zesty Orange | Daily Plant-Based Psyllium Husk Sachets',
+  title: 'FIBERVITA Zesty Orange | Psyllium Husk Isabgol Sachets',
   description:
-    'Tangy Sun Orange psyllium husk dietary fibre sachets (30 × 4.5g). Zero added sugar, dissolves smoothly without lumps, crushes 3 PM cravings & improves daily digestion.',
+    'Tangy Zesty Orange psyllium husk (isabgol) sachets (30 × 4.5g). 0g added sugar, mixes smoothly without lumps for effortless daily digestive regularity.',
   path: '/orange',
   image: '/products/orange/Image 1.jpg?v=2',
   keywords: [
