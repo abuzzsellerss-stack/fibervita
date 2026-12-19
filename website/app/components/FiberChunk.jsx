@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 export default function FiberChunk({ y, rotate, style, className }) {
   const canvasRef = useRef(null);

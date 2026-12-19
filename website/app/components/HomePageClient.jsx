@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'motion/react';
 import { Activity, Heart, TrendingDown, Plane, IndianRupee, Timer, Crown, Moon, Menu, X, ShoppingBag, User } from 'lucide-react';
 import { SUBSCRIPTIONS_ENABLED, getNetPackPricing, useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
