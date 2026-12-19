@@ -6,8 +6,69 @@ import { useSearchParams } from 'next/navigation';
 import ProductHeader from '../../components/ProductHeader';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { trackMetaPurchase } from '../../../lib/meta';
+import { GOOGLE_MERCHANT_ID, getProductGtin, trackMetaPurchase } from '../../../lib/meta';
 import { Check, AlertTriangle, RefreshCw } from 'lucide-react';
+
+function getEstimatedDeliveryDate(daysToAdd = 7) {
+  const date = new Date(Date.now() + daysToAdd * 24 * 60 * 60 * 1000);
+  const ist = new Date(date.getTime() + 330 * 60 * 1000);
+  return ist.toISOString().slice(0, 10);
+}
+
+function loadGoogleCustomerReviewsOptIn({ orderId, email, items = [] }) {
+  if (typeof window === 'undefined' || !orderId || !email) return;
+
+  const dedupeKey = `fv_gcr_optin_${orderId}`;
+  try {
+    if (window.sessionStorage?.getItem(dedupeKey)) return;
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+
+  const products = (Array.isArray(items) ? items : [])
+    .map((item) => getProductGtin(item.slug || item.id))
+    .filter(Boolean)
+    .filter((gtin, idx, arr) => arr.indexOf(gtin) === idx)
+    .map((gtin) => ({ gtin }));
+
+  const renderDialog = () => {
+    try {
+      window.gapi.load('surveyoptin', () => {
+        window.gapi.surveyoptin.render({
+          merchant_id: GOOGLE_MERCHANT_ID,
+          order_id: String(orderId),
+          email: String(email).trim(),
+          delivery_country: 'IN',
+          estimated_delivery_date: getEstimatedDeliveryDate(7),
+          ...(products.length > 0 ? { products } : {}),
+        });
+        try {
+          window.sessionStorage?.setItem(dedupeKey, '1');
+        } catch {
+          // Ignore storage quota errors
+        }
+      });
+    } catch (err) {
+      console.warn('Google Customer Reviews opt-in skipped:', err);
+    }
+  };
+
+  window.renderOptIn = renderDialog;
+  if (window.gapi?.load) {
+    renderDialog();
+    return;
+  }
+
+  const existing = document.getElementById('google-gcr-platform-js');
+  if (existing) return;
+
+  const script = document.createElement('script');
+  script.id = 'google-gcr-platform-js';
+  script.src = 'https://apis.google.com/js/platform.js?onload=renderOptIn';
+  script.async = true;
+  script.defer = true;
+  document.body.appendChild(script);
+}
 
 function CheckoutReturnInner() {
   const params = useSearchParams();
@@ -63,9 +124,15 @@ function CheckoutReturnInner() {
         }
 
         if (data.verified) {
+          const confirmedOrderId = data.orderId || data.subscriptionId || orderId || subscriptionId;
           trackMetaPurchase({
-            orderId: data.orderId || data.subscriptionId || orderId || subscriptionId,
+            orderId: confirmedOrderId,
             total: data.finalTotal,
+            items: data.items || [],
+          });
+          loadGoogleCustomerReviewsOptIn({
+            orderId: confirmedOrderId,
+            email: data.customerEmail || data.shippingDetails?.email || '',
             items: data.items || [],
           });
           clearCart();

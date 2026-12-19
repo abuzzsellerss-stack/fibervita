@@ -1,6 +1,8 @@
 import { CATALOG_PRODUCTS } from './catalog';
 import { BRAND_NAME, SITE_URL, toAbsoluteUrl } from './seo';
 
+export const GOOGLE_MERCHANT_ID = 5937242389;
+
 export const META_PIXEL_ID = String(process.env.NEXT_PUBLIC_META_PIXEL_ID || '')
   .replace(/\D/g, '')
   .trim();
@@ -78,6 +80,17 @@ export function getMetaSku(idOrSlug = '') {
     .replace(/^fv-/, '');
   if (!key) return 'FV-ITEM';
   return META_PRODUCT_EXTRAS[key]?.sku || `FV-${key.toUpperCase()}`;
+}
+
+/**
+ * Resolve 13-digit EAN/GTIN for Google Merchant Center & Customer Reviews.
+ */
+export function getProductGtin(idOrSlug = '') {
+  const key = String(idOrSlug || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^fv-/, '');
+  return META_PRODUCT_EXTRAS[key]?.gtin || '';
 }
 
 /**

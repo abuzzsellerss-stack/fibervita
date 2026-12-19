@@ -41,8 +41,10 @@ export async function POST(request) {
       });
 
       const linkedOrder = db
-        .prepare('SELECT id, final_total, items_json, payment_status, status FROM orders WHERE cashfree_order_id = ?')
+        .prepare('SELECT id, final_total, items_json, shipping_json, payment_status, status FROM orders WHERE cashfree_order_id = ?')
         .get(subscriptionId);
+      const subShipping = JSON.parse(linkedOrder?.shipping_json || '{}');
+      const subEmail = String(subShipping?.email || user?.email || '').trim();
 
       if (linkedOrder && ['ACTIVE', 'AUTHENTICATED', 'BANK_APPROVAL_PENDING'].includes(cfStatus)) {
         await sendMetaCapiPurchaseIfReady(linkedOrder.id);
@@ -57,6 +59,7 @@ export async function POST(request) {
         orderId: linkedOrder?.id || orderId,
         finalTotal: linkedOrder?.final_total || 0,
         items: JSON.parse(linkedOrder?.items_json || '[]'),
+        customerEmail: subEmail,
         orderStatus: linkedOrder?.status || 'Confirmed • Packing in Ahmedabad',
         ...(user ? getAccountSnapshot(user.id) : {}),
       });
@@ -88,6 +91,12 @@ export async function POST(request) {
         sendMetaCapiPurchaseIfReady(orderId),
       ]);
       const savedShipping = JSON.parse(updated?.shipping_json || '{}');
+      const customerEmail = String(
+        savedShipping?.email ||
+          cfOrder?.customer_details?.customer_email ||
+          user?.email ||
+          ''
+      ).trim();
 
       return NextResponse.json({
         ok: true,
@@ -98,6 +107,7 @@ export async function POST(request) {
         orderStatus: isCod ? 'COD' : 'PAID',
         finalTotal: updated?.final_total || Number(cfOrder?.order_amount || 0),
         items: JSON.parse(updated?.items_json || '[]'),
+        customerEmail,
         fulfillmentStatus:
           updated?.status ||
           (isCod ? 'Confirmed (COD) • Packing in Ahmedabad' : 'Confirmed • Packing in Ahmedabad'),
