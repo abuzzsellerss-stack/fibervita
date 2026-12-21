@@ -185,10 +185,26 @@ export function buildHomeJsonLd() {
         description:
           'FIBERVITA India (shop.fibervita.in, marketed by Satu Pharmtech LLP in Ahmedabad, Gujarat) offers 100% natural prebiotic psyllium husk daily sachets in Plain, Zesty Orange, and Sweet Strawberry — distinct from industrial food-ingredient manufacturers abroad.',
         logo: toAbsoluteUrl('/fibervita_logo_deep_purple.png'),
+        telephone: '+91-9909025015',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'B-410, Ratnaakar Nine Square, Opp. ITC Narmada Hotel, Vastrapur',
+          addressLocality: 'Ahmedabad',
+          addressRegion: 'Gujarat',
+          postalCode: '380015',
+          addressCountry: 'IN',
+        },
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: '+91-9909025015',
+          contactType: 'customer service',
+          areaServed: 'IN',
+          availableLanguage: ['en', 'hi', 'gu'],
+        },
         sameAs: [
-          SITE_URL,
           'https://www.instagram.com/fibervita.in/',
           'https://www.facebook.com/profile.php?id=61596710548863',
+          'https://share.google/D9QRmv4kcG9lhr2uG',
         ],
         hasMerchantReturnPolicy: buildMerchantReturnPolicy(),
       },
@@ -198,7 +214,7 @@ export function buildHomeJsonLd() {
         url: SITE_URL,
         name: `${BRAND_NAME} | Prebiotic Psyllium Husk Fibre Sachets (2026)`,
         publisher: { '@id': `${SITE_URL}/#organization` },
-        dateModified: '2026-12-14',
+        dateModified: '2026-12-21',
         inLanguage: 'en-IN',
       },
       {

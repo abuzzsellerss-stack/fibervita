@@ -62,7 +62,7 @@ export default function SiteFooter() {
             <span>Facebook</span>
           </a>
           <a
-            href="https://www.google.com/search?q=FIBERVITA+SATU+PHARMTECH+LLP"
+            href="https://share.google/D9QRmv4kcG9lhr2uG"
             target="_blank"
             rel="noopener noreferrer"
             className="social-icon-btn"

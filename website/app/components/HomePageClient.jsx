@@ -198,6 +198,8 @@ export default function Home() {
           <img 
             src="/fibervita_horizontal_purple.png" 
             alt="FIBERVITA" 
+            width={180}
+            height={48}
             className="nav-logo-img" 
           />
         </a>
@@ -292,9 +294,9 @@ export default function Home() {
       <section className="hero-modular-section">
         {/* Layer 0: Background Warm Sand Dunes Canvas & Botanical Flourishes */}
         <div className="hero-modular-bg-sand" />
-        <img src="/hero/botanical_flourish.svg" className="hero-botanical-corner top-left" alt="" />
-        <img src="/hero/botanical_flourish.svg" className="hero-botanical-corner bottom-right" alt="" />
-        <img src="/hero/botanical_flourish.svg" className="hero-botanical-corner bottom-left" alt="" />
+        <img src="/hero/botanical_flourish.svg" width={260} height={260} className="hero-botanical-corner top-left" alt="" />
+        <img src="/hero/botanical_flourish.svg" width={260} height={260} className="hero-botanical-corner bottom-right" alt="" />
+        <img src="/hero/botanical_flourish.svg" width={260} height={260} className="hero-botanical-corner bottom-left" alt="" />
 
         <div className="hero-modular-container">
           {/* LEFT: Real HTML Typography & Interactive CTAs */}
@@ -414,14 +416,14 @@ export default function Home() {
                     className={`stage-doodle doodle-web-gut ${activeHoverFlavor === 'strawberry' ? 'highlighted' : ''}`}
                     style={{ x: doodleGutX, y: doodleGutY }}
                   >
-                    <img src="/hero/doodle_gut.svg" alt="Supports Healthy Gut" />
+                    <img src="/hero/doodle_gut.svg" width={140} height={140} alt="Supports Healthy Gut" />
                   </motion.div>
 
                   <motion.div
                     className={`stage-doodle doodle-web-plain ${activeHoverFlavor === 'plain' ? 'highlighted' : ''}`}
                     style={{ x: doodlePlainX, y: doodlePlainY }}
                   >
-                    <img src="/hero/doodle_plain.svg" alt="100% Pure Plain" />
+                    <img src="/hero/doodle_plain.svg" width={140} height={140} alt="100% Pure Plain" />
                   </motion.div>
 
                   <motion.div
@@ -567,7 +569,7 @@ export default function Home() {
                           background: '#FFFFFF',
                         }}
                       >
-                        DETAILS
+                        {item.id === 'orange' ? 'VIEW ORANGE' : item.id === 'strawberry' ? 'VIEW BERRY' : item.id === 'plain' ? 'VIEW PLAIN' : 'VIEW PRODUCT'}
                       </Link>
                       <button
                         onClick={() =>
@@ -1205,7 +1207,7 @@ export default function Home() {
             </a>
             
             <a 
-              href="https://www.google.com/search?q=FIBERVITA+SATU+PHARMTECH+LLP" 
+              href="https://share.google/D9QRmv4kcG9lhr2uG" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="social-icon-btn" 
