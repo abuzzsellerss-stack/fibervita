@@ -1389,9 +1389,19 @@ export default function ProductDetailView({ product }) {
           <div className="footer-line-2">
             <span className="footer-nowrap">Central FSSAI Lic. No. 10726994001050</span>
             <span className="footer-divider">•</span>
-            <span className="footer-nowrap">SATU PHARMTECH LLP</span>
+            <span className="footer-nowrap">GSTIN: 24AFLFS9322P1Z9</span>
             <span className="footer-divider">•</span>
-            <span className="footer-nowrap">Ahmedabad, Gujarat</span>
+            <span className="footer-nowrap">SATU PHARMTECH LLP</span>
+          </div>
+          <div className="footer-line-2" style={{ marginTop: '6px', opacity: 0.9 }}>
+            <span>B-410, Ratnaakar Nine Square, Vastrapur, Ahmedabad, Gujarat 380015</span>
+            <span className="footer-divider">•</span>
+            <a href="tel:+919909025015" style={{ color: 'inherit', textDecoration: 'none' }}>+91 99090 25015</a>
+            <span className="footer-divider">•</span>
+            <a href="mailto:satupharmtech@gmail.com" style={{ color: 'inherit', textDecoration: 'none' }}>satupharmtech@gmail.com</a>
+          </div>
+          <div className="footer-line-2" style={{ marginTop: '6px', opacity: 0.8 }}>
+            <span>Free Pan-India Shipping (₹0) · UPI, Cards, NetBanking &amp; COD via Cashfree Payments</span>
           </div>
         </div>
 

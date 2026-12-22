@@ -52,7 +52,7 @@ export const POLICIES = {
       {
         heading: '4. Payments & Order Acceptance',
         paragraphs: [
-          'Online prepaid payments (UPI, debit/credit cards, net banking, and wallets) are processed securely through Cashfree Payments. An order is confirmed only after successful payment verification and inventory allocation.',
+          'Online prepaid payments (UPI, debit/credit cards, net banking, and wallets) and Cash on Delivery (COD) are processed securely through Cashfree Payments. An order is confirmed only after payment verification or COD order confirmation and inventory allocation.',
           'We reserve the right to cancel or refund any order affected by unserviceable pincodes, suspected fraud, or pricing/technical errors, in which case the full paid amount is refunded within 5–7 business days.',
         ],
       },
@@ -167,7 +167,7 @@ export const POLICIES = {
       {
         heading: '1. Free Pan-India Shipping Charges',
         paragraphs: [
-          'Prepaid orders across India ship at zero shipping charge (₹0) directly from our fulfillment hub at Vastrapur, Ahmedabad, Gujarat (380015), with no minimum cart threshold.',
+          'All orders (both Prepaid and Cash on Delivery) across India ship at zero shipping charge (₹0) directly from our fulfillment hub at B-410, Ratnaakar Nine Square, Vastrapur, Ahmedabad, Gujarat (380015), with no minimum cart threshold.',
         ],
       },
       {
