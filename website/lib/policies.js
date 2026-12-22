@@ -10,6 +10,7 @@ export const SUPPORT_EMAIL = 'satupharmtech@gmail.com';
 export const FSSAI_NUMBER = '10726994001050';
 
 export const POLICY_ROUTES = [
+  { key: 'about', path: '/about', shortLabel: 'About Us' },
   { key: 'terms', path: '/terms', shortLabel: 'Terms & Conditions' },
   { key: 'privacy-policy', path: '/privacy-policy', shortLabel: 'Privacy Policy' },
   { key: 'refund-policy', path: '/refund-policy', shortLabel: 'Refund Policy' },
@@ -18,6 +19,39 @@ export const POLICY_ROUTES = [
 ];
 
 export const POLICIES = {
+  about: {
+    key: 'about',
+    path: '/about',
+    badge: 'OUR STORY & QUALITY',
+    title: 'About Us | FIBERVITA India (SATU PHARMTECH LLP)',
+    h1: 'About FIBERVITA',
+    description:
+      'Meet SATU PHARMTECH LLP — the Ahmedabad, Gujarat company behind FIBERVITA 100% natural prebiotic psyllium husk daily sachets.',
+    summary:
+      'FIBERVITA is an Indian digestive wellness brand by SATU PHARMTECH LLP (Ahmedabad, Gujarat), built to replace thick, chalky loose isabgol jars with clean, single-serve prebiotic psyllium husk sachets.',
+    sections: [
+      {
+        heading: '1. Why We Built FIBERVITA',
+        paragraphs: [
+          'Most people know daily dietary fibre supports gut regularity and lightness, yet quit traditional loose isabgol within days because coarse flakes clump into sticky sludge.',
+          'FIBERVITA refines pure Gujarat Plantago Ovata husk into measured single-serve sachets (Sun Orange 4.5g, Wild Strawberry 4.5g, and Plain Unflavoured 5.5g) with 0g added sugar, 100% vegetarian ingredients, and zero lumps.',
+        ],
+      },
+      {
+        heading: '2. Manufacturing & Regulatory Compliance',
+        paragraphs: [
+          `Marketed by ${SELLER_GST_PROFILE.legalName} (${SELLER_GST_PROFILE.registeredAddress}; GSTIN: ${SELLER_GST_PROFILE.gstin}; Central FSSAI Lic. No.: ${FSSAI_NUMBER}).`,
+          'Manufactured in Gujarat by LivsKraft Healthcare (Pavan Ind. Park, Bakrol, Gujarat - 382430; FSSAI Lic. No.: 10721001000067) under strict quality and hygiene standards.',
+        ],
+      },
+      {
+        heading: '3. Customer Promise',
+        paragraphs: [
+          `Every order placed on ${SITE_URL} includes free Pan-India delivery (₹0), 0–1 business day dispatch from Ahmedabad, and a 30-day money-back guarantee on your first box. Reach us anytime at ${SUPPORT_EMAIL} or ${SUPPORT_PHONE_DISPLAY}.`,
+        ],
+      },
+    ],
+  },
   terms: {
     key: 'terms',
     path: '/terms',

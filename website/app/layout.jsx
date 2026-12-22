@@ -8,6 +8,7 @@ import InstallAppBanner from './components/InstallAppBanner';
 import MetaPixel from './components/MetaPixel';
 import TrackingScripts from './components/TrackingScripts';
 import GoogleReviewsBadge from './components/GoogleReviewsBadge';
+import WebMcpTools from './components/WebMcpTools';
 import { SITE_URL, BRAND_NAME, DEFAULT_OG_IMAGE, toAbsoluteUrl } from '../lib/seo';
 
 const playfair = Playfair_Display({
@@ -98,6 +99,7 @@ export default function RootLayout({ children }) {
             <InstallAppBanner />
             <MetaPixel />
             <TrackingScripts />
+            <WebMcpTools />
             <GoogleReviewsBadge />
           </CartProvider>
         </AuthProvider>

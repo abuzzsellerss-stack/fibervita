@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "protocol": "mcp",
+  "name": "fibervita-storefront",
+  "version": "1.0.0",
+  "description": "FIBERVITA India (SATU PHARMTECH LLP) storefront knowledge & product catalog server card.",
+  "endpoint": "https://shop.fibervita.in",
+  "capabilities": {
+    "tools": true,
+    "resources": true,
+    "prompts": false
+  },
+  "resources": [
+    {
+      "name": "llms-txt",
+      "url": "https://shop.fibervita.in/llms.txt",
+      "mimeType": "text/plain"
+    },
+    {
+      "name": "homepage-markdown",
+      "url": "https://shop.fibervita.in/api/home-markdown",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "product-catalog-feed",
+      "url": "https://shop.fibervita.in/api/meta-catalog",
+      "mimeType": "application/xml"
+    },
+    {
+      "name": "sitemap",
+      "url": "https://shop.fibervita.in/sitemap.xml",
+      "mimeType": "application/xml"
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_fibervita_products",
+      "description": "List all FIBERVITA prebiotic psyllium husk sachet variants with MRP, fibre per sachet, and product URLs."
+    },
+    {
+      "name": "get_fibervita_product",
+      "description": "Get details for a specific FIBERVITA flavour (orange, strawberry, or plain)."
+    },
+    {
+      "name": "get_fibervita_store_info",
+      "description": "Get verified merchant identity, GSTIN, FSSAI license, support contact, shipping, and return policies."
+    }
+  ],
+  "provider": {
+    "name": "SATU PHARMTECH LLP",
+    "url": "https://shop.fibervita.in/about",
+    "contactEmail": "satupharmtech@gmail.com"
+  }
+}
+
